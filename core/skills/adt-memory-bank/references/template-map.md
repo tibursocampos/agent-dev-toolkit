@@ -2,6 +2,7 @@
 
 | Template | Target |
 |----------|--------|
+| `templates/memory-bank/README.md` | `bank_root/README.md` |
 | `templates/memory-bank/project-context.md` | `memory-bank/project-context.md` |
 | `templates/memory-bank/tech-stack.json` | `memory-bank/tech-stack.json` |
 | `templates/memory-bank/architecture.md` | `memory-bank/architecture.md` |

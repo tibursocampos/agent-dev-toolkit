@@ -41,7 +41,7 @@ Also accept `stop caveman` / `normal mode` as off.
 
 **Tokenizer hygiene:** no invented abbrevs (`cfg`/`impl`/`req`/`res`/`fn`); no prose `→`; keep real tech terms exact.
 
-**Lite** (planning skills: `adt-sdd-spec`, `adt-sdd-plan`, `adt-orchestrate-analyze`, `adt-orchestrate-prepare`, `adt-document-plan`, `adt-refine-story`, `adt-requirement-review`, `adt-memory-bank`): strip framing only; keep questions, drafts, headers.
+**Lite** (planning skills: `adt-sdd-spec`, `adt-sdd-plan`, `adt-orchestrate-analyze`, `adt-orchestrate-prepare`, `adt-refine-story`, `adt-requirement-review`, `adt-memory-bank`): strip framing only; keep questions, drafts, headers.
 
 **Full / Ultra** (develop, review, ops, stack developers, general chat): telegraphic fragments; pattern `[thing] [action] [reason]. [next].`; no preambles/pleasantries/tool narration. Ultra = max terseness when unambiguous.
 

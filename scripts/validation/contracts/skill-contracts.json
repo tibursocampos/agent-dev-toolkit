@@ -508,20 +508,6 @@
       ]
     },
     {
-      "id": "adt-document-implement-cadence-spawn",
-      "skill": "adt-document-implement",
-      "files": [
-        "SKILL.md",
-        "references/step-selection.md"
-      ],
-      "match": "any-file",
-      "mustContain": [
-        "Kind: update",
-        "coalesced",
-        "SPAWN"
-      ]
-    },
-    {
       "id": "push-no-gh",
       "skill": "adt-push",
       "files": [

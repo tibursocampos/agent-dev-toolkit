@@ -52,7 +52,7 @@ Follow `references/validate-branch.md` (Caveman **NEVER**; branch blocker before
 
 ### 1.5 No lateral skills
 
-Do not ask about memory bank. Do not start a memory-bank refresh (`/adt-memory-bank` or `refresh-light`). Do not hand off documentation (`/adt-document-plan`, `/adt-document-implement`). Presence of `memory-bank/` or project docs does not add a question.
+Do not ask about memory bank. Do not start a memory-bank refresh (`/adt-memory-bank` or `refresh-light`). Do not hand off documentation. Presence of `memory-bank/` or project docs does not add a question.
 
 Do not hand off `/adt-push` or a pull request unless the same operator request already includes push or a pull request. When it does, follow `references/adt-commit-and-push.md` for that included action only. Do not ask a follow-up that starts another skill.
 

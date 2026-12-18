@@ -96,18 +96,6 @@ When this toolkit is installed **per agent** via sync (separate Cursor and Claud
 
 ## Session helper
 
-`Invoke-DevelopSessionGate.ps1` is used by `adt-document-implement`, whose contract explicitly retains session state. Classic SDD and Orchestrated Delivery do not require session gates or PLAN claims. When using the retained helper, an operator may opt into an explicit host allowlist for this path (cwd = repo root); no broad or silent Shell approval is implied.
-
-| Script (portable) | Role |
-|-------------------|------|
-| `scripts/session/Invoke-DevelopSessionGate.ps1` | Session helper for `adt-document-implement` |
-
-**Opt-in only (RNF-004):**
-
-- Operator explicitly allowlists the helper path in the host Shell approve UI when needed.
-- **Do not** ship or enable a hooks “auto-approve all Shell” / silent policy mutation.
-- Cursor publishes no guard: `preToolUse` and `beforeShellExecution` stay empty arrays in `hooks.json`. Allowlisting this helper does not change any toolkit hook; the host's Shell approval and permission settings remain the only gate.
-
 CLI summary: [docs/domains/cli-scripts.md](../../docs/domains/cli-scripts.md#session-helper-document-implement).
 
 ## Official docs (Cursor)

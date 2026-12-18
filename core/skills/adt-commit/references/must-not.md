@@ -7,7 +7,7 @@
 - `git add -A` / `git add .` without review (unless user explicitly requests)
 - Deprecated commit skill aliases in user-facing handoff - use `adt-commit` only
 - Commit before the operator confirms the message
-- Ask about memory bank, start a memory-bank refresh, or hand off documentation (`/adt-document-plan`, `/adt-document-implement`), including when `memory-bank/` or project docs exist
+- Ask about memory bank, start a memory-bank refresh, or hand off documentation, including when `memory-bank/` or project docs exist
 - **AI co-author trailers (absolute)** - never write, suggest, or leave in place:
   - `Co-authored-by: Cursor` / `cursoragent@cursor.com`
   - `Co-authored-by: Antigravity` or any AI agent

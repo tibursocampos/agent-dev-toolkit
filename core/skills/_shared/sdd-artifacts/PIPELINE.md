@@ -47,7 +47,7 @@ At the end of an approved implementation scope, complete the validation required
 | O3 | Serial child dispatch and PLAN reconciliation after each step; no claims, SESSION flags, or CONTINUITY progress mirror. | One step per child; parent reviews the result and stops on real blockers or material scope changes. |
 | ADT Delivery | Preserve its own plan, approval, cadence, and external progress summary; use the single table-owner rule when it calls internal steps. | ADT skills keep their distinct contracts; this is compatibility guidance, not an ADT redesign. |
 | Backlog Refine | STORY remains useful; task breakdown is optional. | Direct refinement and `adt-split-story-checklist` remain independently invocable. |
-| `adt-document-implement` and other consumers | Not migrated by this change. | Existing SESSION or task-specific contracts remain only where those consumers explicitly require them. |
+| Other consumers | Not migrated by this change. | Existing SESSION or task-specific contracts remain only where those consumers explicitly require them. |
 
 ## Work tracks
 
