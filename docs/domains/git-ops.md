@@ -58,7 +58,7 @@ git checkout -b feat/<id>
 | When present | Ask in the conversation language and wait | On `confirm` |
 |--------------|----------------------|------------|
 | `memory-bank/` (or bank root via `STORAGE.md`) | Update memory-bank (`refresh-light`)? (`confirm` / `skip`) | `/adt-memory-bank` `refresh-light` |
-| Project docs (`docs/documentation-plan/plan.md` and/or `docs/overview.md` / `docs/domains/`) | Update project documentation? (`confirm` / `skip`) | Pending plan → `/adt-document-implement`; else `/adt-document-plan` as needed |
+| Project documentation | Include approved memory-bank updates in the delivery plan. | Apply once after development and before final validation. |
 
 Silence is **not** `skip`. If the user already answered in the same turn (e.g. from `adt-sdd-develop` / O3 / adt-code-review handoff), do not re-ask. Contract: `core/skills/adt-commit/SKILL.md` § Living artifacts.
 

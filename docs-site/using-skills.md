@@ -240,8 +240,6 @@ adt-scaffold-message-handler
 adt-commit
 adt-push
 adt-open-github-pr
-adt-document-plan
-adt-document-implement
 adt-help-skills
 ```
 
@@ -251,7 +249,6 @@ adt-help-skills
 
 `adt-open-github-pr` owns `gh pr create`. Feature (current `feature/*` or `feat/*`) targets `develop` with `--squash` when auto-merge is enabled. Release (`develop` to `master` or `main`) uses `--rebase`. The content gate (ids `confirm`, `adjust`, `cancel`) is separate from the auto-merge question (ids `confirm`, `decline`). Labels are localized. If the branch is not on `origin`, hand off to `/adt-push` first.
 
-`adt-document-plan` asks documentation language once, then writes `docs/overview.md` and `docs/documentation-plan/plan.md`. It does not write feature PLANs. For this toolkit the language is English. `adt-document-implement` executes one pending step, then stops.
 
 `adt-help-skills` prints the static catalog. It does not invent ids. There is no `open-pr` id. The id is `adt-open-github-pr`.
 

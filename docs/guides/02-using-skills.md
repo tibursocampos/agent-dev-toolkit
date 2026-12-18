@@ -222,8 +222,6 @@ Feature PRs: current `feature/*` (or `feat/*`) → `develop` (**`--squash`** on 
 ### Documentation (RAG)
 
 ```text
-adt-document-plan        # Kind new | update | refactor; fewer larger steps
-adt-document-implement   # one plan step; update may coalesce existing docs
 ```
 
 Prefer **Kind: update** as one coalesced step when refreshing existing docs after a feature — not one baby-step per file.

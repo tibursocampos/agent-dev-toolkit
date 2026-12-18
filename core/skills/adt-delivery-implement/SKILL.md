@@ -58,7 +58,7 @@ Apply the shared `Flow terminal contract` in `skills/_shared/skills-catalog/CATA
 | Final validation | `{{TOOLKIT_ROOT}}/skills/adt-run-tests/SKILL.md` |
 | Final review | `{{TOOLKIT_ROOT}}/skills/adt-code-review/SKILL.md` |
 | Domain skill named by a step (only that skill) | its own `SKILL.md` under `{{TOOLKIT_ROOT}}/skills/` |
-| Memory-bank offer at the end | `{{TOOLKIT_ROOT}}/skills/adt-memory-bank/SKILL.md`; `{{TOOLKIT_ROOT}}/skills/_shared/sdd-artifacts/MEMORY-BANK.md` |
+| Planned documentation update | `{{TOOLKIT_ROOT}}/skills/adt-memory-bank/SKILL.md`; `{{TOOLKIT_ROOT}}/skills/_shared/sdd-artifacts/MEMORY-BANK.md` |
 | Delegating when available | `{{TOOLKIT_ROOT}}/skills/_shared/agents/SPAWN.md` |
 | Selecting specialists when warranted | `{{TOOLKIT_ROOT}}/skills/_shared/agents/ROSTER.md` |
 
@@ -90,12 +90,13 @@ After gates: **Read `references/command.md`** for ordered step discovery; then l
 2. Update `PLAN.md` after each step with status, evidence, blockers and next action. `step_by_step`: stop after each non-final step. `continuous`: run until complete or blocked. The last step proceeds directly to Step 4.
 
 ### Step 4 - Criterion tests and closeout
+After all development steps and before final validation and review, perform the single approved bank update when documentary impact is recorded. Never create or refresh the bank between development steps. On resume, use persisted progress to avoid repeating a completed update. A failed update blocks closeout. When the plan justifies no impact, skip the update. Consumer `docs/` is read-only; material changes outside approved paths require renewed approval.
 1. After the last approved step, write or adjust the criterion tests and record the `criterion -> test` map in Progress (`references/execution.md`, "Criterion tests").
 2. Run the closeout in the order of `references/closeout.md`: criterion map, final validation (`adt-run-tests`), `adt-code-review` with the resolved plan path, review mode, focus, base and diff scope, rerun after review changes, security pass when needed, quality checks, and the AI-trace scan. Save findings in `CODE-REVIEW.md` next to the plan. Once that evidence is recorded, set `Stage ledger` to `implement=done`.
 
-### Step 5 - Report, outcome and memory-bank offer
+### Step 5 - Report and outcome
 1. Report results, evidence and remaining limitations, never claiming completion without evidence; map the result to a terminal outcome per `HANDOFF.md`.
-2. Memory-bank offer (last action, after the report): ask ONCE, in the user's chat language, whether to run `adt-memory-bank` on `bank_root` (`STORAGE-FEATURE.md`, "Memory bank root"): create when `memory-bank/` is absent, `refresh-light` when present. Options `confirm` / `skip` per `{{TOOLKIT_ROOT}}/skills/_shared/agents/QUESTIONS.md`. Wait for the answer. `confirm` runs `adt-memory-bank`; `skip` ends here. The offer does not change the outcome and is not a gate.
+2. Do not offer a redundant bank refresh after the planned update. Documentary work outside the approved plan requires an approved scope amendment.
 
 ## Executable steps (mandatory)
 
@@ -125,6 +126,6 @@ Every step you write, check or execute must be executable by a less capable agen
 |-----------|------|
 | Implement done | Report the result; commit, push and PR only on the operator's specific request (`adt-commit`, `adt-push`, `adt-open-github-pr`) |
 | Blocked or failed | State the cause and the exact input or change that resolves it; no automatic retry of the same transition |
-| Open question (branch, cadence, review mode, scope change, approval, memory-bank offer, or a business or architecture decision missing inside an approved step) | Ask once and wait |
+| Open question (branch, cadence, review mode, scope change, approval, or a business or architecture decision missing inside an approved step) | Ask once and wait |
 
 Example, only when the operator asks for it: `adt-commit`. Paths in handoffs are portable: `features/NNN-slug/PLAN.md` (global: prefix `sdd/<repo-id>/`).

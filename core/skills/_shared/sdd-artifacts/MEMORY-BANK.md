@@ -2,6 +2,8 @@
 
 Reference for the **workspace-scoped** `memory-bank/` format and explicit `adt-memory-bank` operations. Classic SDD and Orchestrated Delivery may consult an existing bank when relevant, but do not require creation, inventory, refresh, or Step 0/Step N as a condition of analysis, planning, implementation, or closeout. Load on demand - do not paste into PRD/PLAN bodies.
 
+For explicit bank creation and full refresh, the bank is the destination for project documentation. A navigable README links applicable domain, architecture, integration and operations deep dives. Existing `docs/` is a read-only source: never modify, move or delete it; removal is exclusively manual by the operator. Preserve human content, record source and destination evidence, and report conflicts and coverage limits. Light refresh is partial.
+
 Install path after sync: `{{TOOLKIT_ROOT}}/skills/_shared/sdd-artifacts/MEMORY-BANK.md`
 
 Companion skill: `adt-memory-bank`. Inventory script: `scripts/inventory/Invoke-MemoryBankInventory.ps1` — resolve via toolkit root / clone (see Inventory below); sync does **not** publish `scripts/` into the host skills install root. Storage resolution: `STORAGE.md` + `STORAGE-RESOLUTION.md` (same manifest as `features/`; load the latter when resolving `bank_root`).
@@ -63,7 +65,7 @@ memory-bank/
 | `conventions.md` | Repo conventions agents must follow |
 | `known-risks.md` | Known footguns, fragile areas |
 | `.inventory/sources.json` | Read-only evidence index (paths + mtimes) |
-| `.inventory/gaps.md` | Missing / uncertain areas (incl. phase-2 stubs) |
+| `.inventory/gaps.md` | Actionable unresolved missing / uncertain areas |
 | `.inventory/refresh-history.jsonl` | Append-only refresh log |
 
 Templates: `skills/_shared/templates/memory-bank/` in this toolkit.
@@ -78,7 +80,7 @@ Templates: `skills/_shared/templates/memory-bank/` in this toolkit.
 
 If that body already exists in Prior or a cited `.md`, the matching phase 2 file is **BLOCKING**: write or promote it immediately, or flag `- [ ] BLOCKING:` in `gaps.md` until written. Empty `gaps.md` phase 2 stubs in that case are **not** “optional forever”.
 
-When those signals are **absent**, list the topic in `gaps.md` only — do not require the file.
+When those signals are **absent**, record the topic as not applicable or unverified in the refresh coverage report, not as an unchecked gap. Do not require the file.
 
 ---
 
@@ -107,7 +109,7 @@ If `sources.json` missing but markdown files exist -> treat as **incomplete** (r
 
 Agents may write non-blocking notes as `- [ ] …`. Only `- [ ] BLOCKING: …` forces stale/incomplete until checked off or removed after human ack. Phase 2 files that are BLOCKING (Prior/cited already has DDL, OpenAPI, or a UI component map) must use this flag until the file is written/promoted.
 
-**Inventory merge (agent-enforced):** On create/refresh/refresh-light, regenerate MVP/phase-2 stubs in `gaps.md` but **preserve** any existing line containing `BLOCKING:` — agents must not wipe human gate flags even when `Invoke-MemoryBankInventory.ps1` is absent (use Glob/Grep per `adt-memory-bank/reference.md`).
+**Inventory merge (agent-enforced):** Do not regenerate generic unchecked stubs. Synthesis marks each owned gap line `<!-- bank-gap:generated -->`; on full refresh reconcile these marked lines against evidence and remove resolved lines, including any inventory-added `Preserved note (validity unverified): ` prefix. Preserve unmarked human notes and every line containing `BLOCKING:`. Light refresh must not infer resolution without evidence. Apply the same rules when the inventory script is absent.
 
 ---
 
@@ -125,7 +127,7 @@ Agents may write non-blocking notes as `- [ ] …`. Only `- [ ] BLOCKING: …` f
 <!-- END GENERATED: inventory-summary -->
 ```
 
-Human prose outside markers is preserved on refresh when practical.
+Human prose outside markers is preserved on refresh; report conflicts without overwriting it.
 6. **Selective read** - orchestrator parents load only the bank files needed for the current decision; never dump the entire bank into the parent prompt. Normative rule: `SELECTIVE-RETRIEVAL.md`; smoke: `Assert-CoreContracts.ps1` (SelectiveRetrieval section).
 7. **Inventory → specialist synthesis** - after inventory, `adt-memory-bank` runs the signal→specialist flow in `skills/adt-memory-bank/references/inventory-specialist-synthesis.md`. Skip D: no tracker mutate, no external spec-tool constitution.
 
@@ -134,7 +136,7 @@ Human prose outside markers is preserved on refresh when practical.
 | Mode | When | Action |
 |------|------|--------|
 | `create` | Bank missing / incomplete scaffold | Templates + inventory + **specialist synthesis** + fill GENERATED |
-| `refresh` | Stale / user asked full refresh | Inventory + synthesis when signals warrant + update GENERATED + `tech-stack.json`; preserve human prose |
+| `refresh` | Stale / user asked full refresh | Inventory + source-backed review of each applicable bank document + synthesis; update GENERATED and `tech-stack.json`; preserve human prose and report conflicts |
 | `refresh-light` | Explicitly requested light refresh | Inventory + update GENERATED + `tech-stack.json` only; thin stack synthesis; no full prose rewrite; append `refresh-history.jsonl` with `action: refresh-light` |
 
 ---
@@ -208,7 +210,7 @@ pwsh -NoProfile -File "{{TOOLKIT_ROOT}}/scripts/inventory/Invoke-MemoryBankInven
 Use `-Action refresh-light` only for an explicitly requested light refresh. Bloated existing index (> ~200 paths) resets to curated discovery, after drift is compared against the prior snapshot. A prior `sources.json` that is empty, `null`, or whose `sources` is not a non-empty array is not a baseline: the run is `not-ready` with reason `prior_snapshot_invalid`. A source path that is or passes through a reparse point (symlink or junction) is never read or hashed: the run is `not-ready` with reason `path_reparse_point`.
 - **Read-only** over consumer source tree (`-RepoPath` = `$Cwd`).
 - **Writes only** under `<bank_root>/.inventory/` (`-BankPath` may be `$Cwd/memory-bank` or `<classic.path>/memory-bank`).
-- Output: `sources.json` (v3 + `sources[]`), updates `gaps.md` stubs when stack signals rich contracts, appends `refresh-history.jsonl`. Preserve `- [ ] BLOCKING:` lines in `gaps.md` on every refresh; the text after the prefix passes the same sensitive-content redaction as other human notes.
+- Output: `sources.json` (v3 + `sources[]`), preserves human and blocking notes in `gaps.md`; synthesis reconciles evidence-backed gaps, appends `refresh-history.jsonl`. Preserve `- [ ] BLOCKING:` lines in `gaps.md` on every refresh; the text after the prefix passes the same sensitive-content redaction as other human notes.
 - **Portable roots (required):** `sources.json` top-level `repo_path` MUST be `.` and `bank_path` MUST be a repo-relative forward-slash path (usually `memory-bank`). **Never** write OS absolute / drive-letter / user-home machine paths — the file is versioned under `memory-bank/`. `refresh-history.jsonl` `repo` field uses the repo leaf name or `.`, never an absolute path.
 
 ---

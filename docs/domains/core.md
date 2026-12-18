@@ -34,7 +34,7 @@ Top-level folders:
 | Stack | `adt-developer`, `adt-dotnet-developer`, `adt-java-developer`, `adt-react-developer`, `adt-react-native-developer`, `adt-angular-developer`, `adt-vue-developer`, `adt-blazor-developer`, `adt-electron-developer`, `adt-javascript-developer`, `adt-python-developer` |
 | Product / design | `adt-blip-plugin-developer` |
 | Ops | `adt-help-skills`, `adt-code-review`, `adt-code-explain`, `adt-commit`, `adt-push`, `adt-open-github-pr`, `adt-framework-upgrade`, `adt-test-coverage`, `adt-run-tests`, `adt-repair-dotnet-build`, `adt-ef-add-migration`, `adt-scaffold-message-handler`, `adt-refactor`, `adt-api-integrate`, `adt-api-standards`, `adt-performance-profile`, `adt-containerize`, `adt-i18n-manager` — git flow deep dive: [git-ops.md](git-ops.md); upgrade orchestrator: [SKILLS.md](../SKILLS.md) |
-| Docs | `adt-document-plan`, `adt-document-implement` — Kind **new** (one step ≈ one new file) vs **update** (coalesce existing paths); prefer fewer larger steps (not 5–12 tiny baby-steps); spawn ≤2 only for large greenfield/refactor when `subagents=native` |
+| Docs | `adt-memory-bank` creates and refreshes repository documentation. |
 | Shared | `_shared/` (not a slash skill; includes `skills-catalog/CATALOG.md` + `OPERATOR.md`) |
 
 Public catalog: [SKILLS.md](../SKILLS.md). Operator path: [sessions/README.md](../sessions/README.md). Agents: `adt-help-skills` → installed CATALOG + OPERATOR (do not load every `SKILL.md`). The folder names above match the on-disk groups. The feature path is Orchestrated Delivery; `adt-sdd-*` are the contracts it runs; `adt-refine-story` is the standalone shape skill, and O1 uses its scorecard without invoking it. Scope close calls `adt-run-tests`. `adt-test-coverage` stays the .NET Coverlet report.
@@ -299,7 +299,7 @@ Host emitters (fail-open append) are adapter-owned — honesty matrix in [adapte
 
 Classic SDD and O1/O2/O3 persist implementation progress in the PLAN's single execution table. They do not require a PLAN claim or session flags to authorize, reconcile, or advance work. O3 dispatches one step at a time and the coordinator reconciles each result into the PLAN.
 
-`scripts/session/Invoke-DevelopSessionGate.ps1` remains for `adt-document-implement`, whose own contract explicitly uses session state. It is not a prerequisite for Classic SDD or Orchestrated Delivery. See [PIPELINE.md](../../core/skills/_shared/sdd-artifacts/PIPELINE.md) and [cli-scripts.md](cli-scripts.md#session-helper-document-implement) for current ownership.
+`scripts/session/Invoke-DevelopSessionGate.ps1` remains a scoped compatibility helper and is not a prerequisite for Classic SDD or Orchestrated Delivery. See [cli-scripts.md](cli-scripts.md#session-helper).
 
 ## Code guidelines and architecture selection
 

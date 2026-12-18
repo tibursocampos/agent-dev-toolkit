@@ -111,8 +111,6 @@ ADT delivery does not use workflow hooks or per-step session gates by design.
 
 | Skill | Id / phrases | Purpose |
 |-------|--------------|---------|
-| `adt-document-plan` | `adt-document-plan`, `doc plan` | Baby-step documentation plan |
-| `adt-document-implement` | `adt-document-implement` | Execute one documentation plan step |
 
 ## Activation contract
 

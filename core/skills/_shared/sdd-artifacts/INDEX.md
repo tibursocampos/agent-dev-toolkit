@@ -4,7 +4,7 @@ Load this index first. Read only the rows that match the current action. Guardra
 
 | File | Read when | Size |
 |------|-----------|------|
-| `SESSION.md` | Read only for a consumer that explicitly retains session helpers, such as `adt-document-implement`. Not an authorization or execution prerequisite for Classic SDD or Orchestrated Delivery; see the Applicability matrix. | 22 KB |
+| `SESSION.md` | Read only for a consumer that explicitly retains session helpers. Not an authorization or execution prerequisite for Classic SDD or Orchestrated Delivery; see the Applicability matrix. | 22 KB |
 | `PIPELINE.md` | **Conditional:** SDD skills (`adt-sdd-spec`, `adt-sdd-plan`, `adt-sdd-develop`) and every `adt-orchestrate-*` skill (required for orchestrate). Start at "Navigation block" and "Canonical paths". Skip for read-only Q&A. | 17 KB |
 | `STORAGE.md` | Resolving or writing canonical `features/` paths, portable paths, or storage modes. | 17 KB |
 | `STORAGE-RESOLUTION.md` | Resolving the global manifest and dynamic storage root (schema v2). Only when `STORAGE.md` points here. | 10 KB |

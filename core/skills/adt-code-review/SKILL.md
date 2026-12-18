@@ -219,7 +219,7 @@ Run **only** after step **0.25** resolved to multi-angle. Follow `references/mul
 - Force multi-angle as a pipeline gate, or create a blind-reviewer skill
 - Create an adt-code-explain skill
 - Tell the operator to open a pull request, call `/adt-open-github-pr`, or open the GitHub UI. A pull-request URL is used only when the operator passed it
-- Ask, suggest, or hand off memory bank, `/adt-memory-bank`, `/adt-document-implement`, or `/adt-document-plan`
+- Ask, suggest, or hand off memory bank, `/adt-memory-bank`
 - Add a reviewer roster. `architect`, `database`, `security`, and `repo-analyst` are read-only consultation and do not write application code. `qa_checklist` stays in-parent, without an Agent and without a new prompt
 - Hard-fail multi-angle when `subagents` is `none` or Agent is unavailable (use **fallback** sequential **in-parent** per `SPAWN.md`)
 - Paste guideline packs into Agent child prompts
@@ -243,7 +243,7 @@ Run **only** after step **0.25** resolved to multi-angle. Follow `references/mul
 
 An open `critical` stays blocking until a new review shows the fix. Offer at most three automatic rounds, and do not offer a fourth. Do not downgrade the band spontaneously. The default decision is `Changes required`. If the operator explicitly keeps the `critical` band and continues, record that decision and do not block.
 
-When the decision is **Changes required** (or the user fixed findings), ask whether to fix and whether to re-run `/adt-code-review`, and wait. Each question takes `confirm` or `skip` (ids and answer rule: `core/skills/_shared/agents/QUESTIONS.md`). Render both questions in the user chat language. Do not ask, suggest, or hand off memory bank, `/adt-memory-bank`, `/adt-document-implement`, or `/adt-document-plan`. After an in-scope correction, rerun only the validations affected by that correction; record when existing evidence remains current. Request a security specialist only when a concrete risk calls for it. A pull-request URL is used only when the operator passed it. Do not tell the operator to open a pull request, call `/adt-open-github-pr`, or open the GitHub UI.
+When the decision is **Changes required** (or the user fixed findings), ask whether to fix and whether to re-run `/adt-code-review`, and wait. Each question takes `confirm` or `skip` (ids and answer rule: `core/skills/_shared/agents/QUESTIONS.md`). Render both questions in the user chat language. Do not ask, suggest, or hand off memory bank, `/adt-memory-bank`. After an in-scope correction, rerun only the validations affected by that correction; record when existing evidence remains current. Request a security specialist only when a concrete risk calls for it. A pull-request URL is used only when the operator passed it. Do not tell the operator to open a pull request, call `/adt-open-github-pr`, or open the GitHub UI.
 
 ## Finding shape
 

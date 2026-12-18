@@ -251,7 +251,6 @@ When the user cites a non-canonical `.md`, read it when relevant and authorized.
 | adt-split-story-checklist | Prefer feature story folder | No | Task checklist under story / backlog |
 | adt-code-review | No | No | Read-only |
 | adt-repair-dotnet-build | No | No | Read-only |
-| adt-document-plan / adt-document-implement | No | No | `docs/documentation-plan/plan.md` is local workflow state and remains ignored; do not add a negation rule to version it |
 
 ---
 

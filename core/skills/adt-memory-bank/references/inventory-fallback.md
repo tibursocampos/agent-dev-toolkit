@@ -15,6 +15,8 @@ pwsh -NoProfile -File "{{TOOLKIT_ROOT}}/scripts/inventory/Invoke-MemoryBankInven
 
 Use `-Action refresh-light` for O3 Step N; default `inventory` for create-only scans. Exit `0` = `ready`; exit `2` = `not-ready` (read reason from `sources.json`).
 
+`ready` describes inventory integrity, not semantic documentation coverage. Discover relevant documentation under `docs/` read-only; report exclusions and truncation and never modify or remove sources. Preserve human bank content and report conflicts; full synthesis records evidence and destination for each topic, while refresh-light reports partial coverage.
+
 ---
 
 ## Manual inventory fallback (STRICT — script unreachable only)
@@ -52,7 +54,7 @@ Write `sources.json` as:
 
 ### Other writes
 
-1. `gaps.md` — MVP checklist + phase-2 hints; preserve any line containing `BLOCKING:`.
+1. `gaps.md` — preserve human notes and any line containing `BLOCKING:`; remove obsolete generated checklist stubs. Do not create generic unchecked items or infer gaps from absent phase-2 signals. Synthesis marks its own actionable gaps with `<!-- bank-gap:generated -->` and reconciles only marked lines on full refresh, preserving unmarked notes and all BLOCKING lines.
 2. Append `refresh-history.jsonl`.
 3. Surface `status` / `status_reason` / `inventory_hash` / `inventory_summary` in the skill report.
 

@@ -1,6 +1,6 @@
 ## No memory bank or documentation ask
 
-Do not ask about memory bank or project docs before inspect or `git add`. Do not start `/adt-memory-bank`, `refresh-light`, `/adt-document-plan`, or `/adt-document-implement`. Presence of `memory-bank/` or project docs does not add a question. The only confirmation in this skill is the commit message (`SKILL.md` § 4). Silence, timeout, and end of turn are not answers to that confirmation.
+Do not ask about memory bank or project docs before inspect or `git add`. Do not start `/adt-memory-bank`, `refresh-light`. Presence of `memory-bank/` or project docs does not add a question. The only confirmation in this skill is the commit message (`SKILL.md` § 4). Silence, timeout, and end of turn are not answers to that confirmation.
 
 ## Inspect changes
 

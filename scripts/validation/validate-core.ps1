@@ -80,6 +80,7 @@ $coreChecks = @(
     @{ Name = 'adt-read-sdd-artifact'; Script = 'Assert-ReadSddArtifact.ps1'; Isolated = $true },
     @{ Name = 'release-workflow-contracts'; Script = 'Assert-ReleaseWorkflow.ps1' },
     @{ Name = $constant.MemoryBankInventoryCheckName; Script = $constant.AssertMemoryBankInventoryScriptName },
+    @{ Name = 'repository-context-contract'; Script = 'Assert-RepositoryContextContract.ps1' },
     @{ Name = $constant.DevelopSessionGateCheckName; Script = $constant.AssertDevelopSessionGateScriptName },
     @{ Name = $constant.TraceEmitterFailOpenCheckName; Script = $constant.AssertTraceEmitterFailOpenScriptName },
     @{ Name = $constant.RuntimeCopyDriftCheckName; Script = $constant.AssertRuntimeCopyDriftScriptName },

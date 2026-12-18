@@ -198,14 +198,6 @@ Conventional Commit on a valid feature branch after the message is approved. Doe
 
 Creates the pull request with `gh`. Feature into `develop` uses squash when auto-merge is enabled. Release from `develop` into `master` or `main` uses rebase. Asks for a `confirm` answer on content and, separately, whether to enable auto-merge. Detail: [08](08-git-and-docs.md).
 
-### `adt-document-plan`
-
-Asks documentation language once, then writes `docs/overview.md` and `docs/documentation-plan/plan.md`. Does not write feature PLANs. For this repository the language is English. Detail: [08](08-git-and-docs.md).
-
-### `adt-document-implement`
-
-Executes one pending step of that documentation plan, then stops. Detail: [08](08-git-and-docs.md).
-
 ## Count
 
-`CATALOG.md` groups all 52 skill ids: Classic SDD 4, Backlog Refine 3, Orchestrated Delivery 5, ADT Delivery 4, developer routing and stack 14, Blip 1, operational 19, documentation 2.
+`CATALOG.md` groups all 50 skill ids: Classic SDD 4, Backlog Refine 3, Orchestrated Delivery 5, ADT Delivery 4, developer routing and stack 14, Blip 1, operational 19.

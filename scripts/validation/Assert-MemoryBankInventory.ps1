@@ -59,6 +59,63 @@ try {
     }
     Write-Pass $n
 
+    $n = 'Should_ReconcileLegacyGapsWithoutInventingPendingItems'
+    $gapPath = Join-Path $b '.inventory/gaps.md'
+    @'
+# Inventory gaps
+- [x] project-context filled from evidence
+- [ ] api-contracts (OpenAPI/Swagger detected: no)
+- [ ] BLOCKING: investigate a real issue
+Real human note
+- [ ] Source conflict <!-- bank-gap:generated -->
+'@ | Set-Content -LiteralPath $gapPath -Encoding UTF8
+    $res = Invoke-Inventory $r $b 'refresh'
+    $gapText = Get-Content -LiteralPath $gapPath -Raw
+    if ($gapText -notmatch 'Preserved note \(validity unverified\): - \[x\] project-context filled from evidence' -or $gapText -match 'api-contracts \(OpenAPI/Swagger detected' -or $gapText -notmatch 'BLOCKING: investigate a real issue' -or $gapText -notmatch 'Real human note') { Write-Fail $n 'legacy stubs or preserved content incorrect' }
+    $res = Invoke-Inventory $r $b 'refresh'
+    $gapText = Get-Content -LiteralPath $gapPath -Raw
+    if (@([regex]::Matches($gapText, 'project-context filled from evidence')).Count -ne 1 -or $gapText -notmatch 'Preserved note \(validity unverified\): - \[x\] project-context filled from evidence' -or $gapText -match 'api-contracts \(OpenAPI/Swagger detected' -or $gapText -notmatch 'BLOCKING: investigate a real issue' -or $gapText -notmatch 'Source conflict <!-- bank-gap:generated -->' -or $gapText -notmatch 'Real human note') { Write-Fail $n 'repeated refresh changed gap ownership or state' }
+    Write-Pass $n
+
+    # Documentation discovery, repeated runs, and portable global bank.
+    $r = Join-Path $work 'docs-source'
+    $b = Join-Path $work 'global-bank'
+    $docs = Join-Path $r 'docs'
+    New-Item -ItemType Directory -Path $docs -Force | Out-Null
+    $source = Join-Path $docs 'domain.md'
+    [System.IO.File]::WriteAllText($source, 'unique domain fact [link](other.md)', $utf8)
+    $before = (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash.ToLowerInvariant()
+    $n = 'Should_PreserveDocsAndIndexOnce_When_GlobalInventoryRepeated'
+    $res = Invoke-Inventory $r $b
+    $res = Invoke-Inventory $r $b 'refresh'
+    $entries = @($res.Doc.sources | Where-Object { $_.path -eq 'docs/domain.md' })
+    if ($res.Code -ne $ExitReady -or $entries.Count -ne 1 -or $entries[0].hash -ne $before -or (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash.ToLowerInvariant() -ne $before -or $res.Doc.repo_path -ne '.' -or $res.Doc.bank_path -ne 'memory-bank') { Write-Fail $n 'source, hash, repetition or portable roots' }
+    Write-Pass $n
+
+    $r = Join-Path $work 'source-limit'
+    $docs = Join-Path $r 'docs'
+    New-Item -ItemType Directory -Path $docs -Force | Out-Null
+    foreach ($i in 1..201) { [System.IO.File]::WriteAllText((Join-Path $docs ('{0:D3}.md' -f $i)), 'fixture', $utf8) }
+    $n = 'Should_ReportTruncation_When_SourceLimitExceeded'
+    $res = Invoke-Inventory $r (Join-Path $r 'memory-bank')
+    if ($res.Code -ne $ExitNotReady -or $res.Doc.status_reason -notlike 'source_limit_exceeded:*1 source(s) omitted*' -or @($res.Doc.sources).Count -ne 200) { Write-Fail $n "exit $($res.Code), reason $($res.Doc.status_reason)" }
+    Write-Pass $n
+
+    $r = Join-Path $work 'reparse-source'
+    $docs = Join-Path $r 'docs'
+    New-Item -ItemType Directory -Path $docs -Force | Out-Null
+    $target = Join-Path $work 'reparse-target'
+    New-Item -ItemType Directory -Path $target -Force | Out-Null
+    [System.IO.File]::WriteAllText((Join-Path $target 'hidden.md'), 'outside', $utf8)
+    $n = 'Should_ReportExcludedReparsePoint'
+    try { New-Item -ItemType SymbolicLink -Path (Join-Path $docs 'linked') -Target $target -ErrorAction Stop | Out-Null; $linkCreated = $true }
+    catch { $linkCreated = $false }
+    if ($linkCreated) {
+        $res = Invoke-Inventory $r (Join-Path $r 'memory-bank')
+        if ($res.Code -ne $ExitNotReady -or $res.Doc.status_reason -notmatch 'reparse' -or @($res.Doc.sources | Where-Object { $_.path -like '*hidden.md' }).Count -ne 0) { Write-Fail $n 'reparse not reported or followed' }
+        Write-Pass $n
+    } else { Write-Host "$($n): SKIP - symbolic link creation unavailable" }
+
     # --- no sources ---
     $r = Join-Path $work 'empty'
     $b = Join-Path $r 'memory-bank'
