@@ -87,8 +87,6 @@ Deep dive: `docs/domains/git-ops.md` (and `_shared/developer-common/step-4-commi
 
 | Skill | Operator notes |
 |-------|----------------|
-| `adt-document-plan` | **Ask doc language** (pt-BR or English) before writing the plan. |
-| `adt-document-implement` | One documentation-plan step per session. |
 
 ---
 

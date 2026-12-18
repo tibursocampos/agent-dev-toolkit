@@ -8,7 +8,7 @@ For feature work, allowed heads are `feature/<slug>` or `feat/<id>` (one segment
 
 Drafts a Conventional Commit and **waits**. Types: `feat`, `fix`, `docs`, `style`, `adt-refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. Subject and body in English. Approve the exact text before `git commit`. Prefer explicit paths over `git add -A`.
 
-`/adt-commit` does not ask about memory bank or project docs. Presence of those trees does not add a question, and this skill does not start `/adt-memory-bank` or `/adt-document-plan`. `adt-orchestrate-implement` still confirms memory-bank **refresh-light** after application-file changes, before it hands off. That confirm is not part of `/adt-commit`.
+`/adt-commit` does not ask about memory bank or project docs. Presence of those trees does not add a question, and this skill does not start `/adt-memory-bank`. `adt-orchestrate-implement` still confirms memory-bank **refresh-light** after application-file changes, before it hands off. That confirm is not part of `/adt-commit`.
 
 After every commit, read `git log -1`. A `Co-authored-by` trailer (any agent) is stripped with amend until it is gone. Do not finish while that trailer remains. Do not add `--author` or `--trailer` for an agent.
 
@@ -41,12 +41,6 @@ Read-only. Presents `core/skills/_shared/skills-catalog/CATALOG.md` and, when th
 
 No write gate for a catalog answer. Invoke forms: `/adt-help-skills`, `$adt-help-skills`, `use skill adt-help-skills`, or the host’s skill tool.
 
-## `adt-document-plan` and `adt-document-implement`
+## Repository documentation
 
-These write repository documentation for retrieval. They do not write feature `PLAN/PLAN_*.md`.
-
-`adt-document-plan` asks once: product `docs/` in **pt-BR** or **English**. For this toolkit the answer is English. It writes `docs/overview.md` and `docs/documentation-plan/plan.md`. Domain pages are steps on that plan, executed later.
-
-`adt-document-implement` requires that plan. It runs **one** pending step per session, then stops. Language comes from the plan header. Missing language: ask before writing. Verification is “the files named in the step exist and match the code”, not an application test suite. Session gates for that plan path are `step_confirmed` and `tests_run` on `plan-{hash}.json`.
-
-Next pending step is a new chat of `/adt-document-implement`. All steps done: optional `/adt-code-review` or `/adt-commit`.
+Use `adt-memory-bank` to create or refresh repository documentation. Existing `docs/` is a read-only source.

@@ -1,12 +1,12 @@
 # Skills catalog
 
-Canonical kebab-case skill folders under `core/skills/` (**52 skills** + `_shared`). After sync, invoke by **skill id**. Host prefixes: `/id` (Cursor/Claude/Copilot/Grok), `$id` (Codex/ZCode), `use skill id` or `/id` (Antigravity), OpenCode `skill` tool. Compat: `use skill <id>` / natural language. Full matrix: [guides/02-using-skills.md](guides/02-using-skills.md).
+Canonical kebab-case skill folders under `core/skills/` (**50 skills** + `_shared`). After sync, invoke by **skill id**. Host prefixes: `/id` (Cursor/Claude/Copilot/Grok), `$id` (Codex/ZCode), `use skill id` or `/id` (Antigravity), OpenCode `skill` tool. Compat: `use skill <id>` / natural language. Full matrix: [guides/02-using-skills.md](guides/02-using-skills.md).
 
 **Agent source of truth (installed):**  
 - Map: `core/skills/_shared/skills-catalog/CATALOG.md`  
 - Operator nuances: `core/skills/_shared/skills-catalog/OPERATOR.md`  
 
-Present both via skill **`adt-help-skills`** (all adapters) — do not load every `SKILL.md` and do not re-analyze the static guide. This file (`docs/SKILLS.md`) is the human/clone mirror and must stay name-count aligned with disk (**52** kebab skills).
+Present both via skill **`adt-help-skills`** (all adapters) — do not load every `SKILL.md` and do not re-analyze the static guide. This file (`docs/SKILLS.md`) is the human/clone mirror and must stay name-count aligned with disk (**50** kebab skills).
 
 Shared packs live under `core/skills/_shared/` — not invoked as skills (except the catalog pack is read by `adt-help-skills`).
 
@@ -183,8 +183,6 @@ Without a mode, the skill asks once. `adt-refine-story` runs it at step 4a befor
 
 | Skill | Purpose |
 |-------|---------|
-| `adt-document-plan` | Documentation plan under `docs/documentation-plan/` — Kind **new** / **update** / **refactor**; prefer fewer larger steps |
-| `adt-document-implement` | Execute one documentation plan step (update may coalesce existing paths; spawn ≤2 only for large new/refactor) |
 
 ## Operator expectations (mirror of OPERATOR.md)
 
@@ -200,7 +198,6 @@ Without a mode, the skill asks once. `adt-refine-story` runs it at step 4a befor
 | `adt-split-story-checklist` | SMART tasks under parent story — never US-per-file (anti-task-shatter) |
 | `adt-requirement-review` | Exactly one mode (`--feature` or `--tech`), asked once when missing; writes only after a `confirm` answer; `--tech` does not guess repository facts |
 | `adt-api-standards` vs `adt-api-integrate` | Standards / design review → `adt-api-standards`; OpenAPI → typed clients → `adt-api-integrate` |
-| `adt-document-plan` / `adt-document-implement` | Asks doc language before writing; Kind **new** ≈ one file/step; Kind **update** coalesces existing paths; not 5–12 tiny baby-steps by default |
 | Chat language and optional compression | [guides/session-behavior.md](guides/session-behavior.md) |
 | Lazy-load / phased split | `SKILL.md` + one section per step; monolith `reference.md` >150 lines must split — [SKILL-REFERENCE-RETRIEVAL.md](../core/skills/_shared/sdd-artifacts/SKILL-REFERENCE-RETRIEVAL.md) |
 

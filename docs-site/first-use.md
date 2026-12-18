@@ -82,7 +82,5 @@ For an initiative, you can create an EPIC and then start O1 for one selected fea
 | `adt-open-github-pr` | A pull request with `gh` | `/adt-open-github-pr` |
 | `adt-help-skills` | The installed catalog, `CATALOG.md` and `OPERATOR.md` | `/adt-help-skills` |
 | `adt-settings` | Show or save the general model and effort for subagents, or return to inheriting | `/adt-settings` |
-| `adt-document-plan` | `docs/overview.md` and the documentation plan | `/adt-document-plan` |
-| `adt-document-implement` | One pending documentation step | `/adt-document-implement` |
 
 That is 16 delivery skills, 15 implementation skills, and 21 review/platform/git skills: 52 total. Next, for a feature: [Orchestrated Delivery](orchestrated-delivery.md).

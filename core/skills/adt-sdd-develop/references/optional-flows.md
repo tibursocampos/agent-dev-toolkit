@@ -28,7 +28,7 @@ If the user chooses commit (or asks `/adt-commit` right after the last step), **
 | When present | Ask (ids `confirm` / `skip`) | On `confirm` |
 |--------------|-------------|------------|
 | `memory-bank/` (or bank_root from `STORAGE.md`) | Render in the user's language. pt-BR example: `Posso atualizar o memory-bank (refresh-light) em '{bank_root}'? (sim / pular)` | `/adt-memory-bank` mode `refresh-light` |
-| Project docs (`docs/documentation-plan/plan.md` and/or `docs/overview.md` / `docs/domains/`) | Render in the user's language. pt-BR example: `Posso atualizar a documentação do projeto? (sim / pular)` | Pending plan steps → `/adt-document-implement`; no plan but docs exist → `/adt-document-plan` then implement; greenfield docs → `/adt-document-plan` |
+| Project documentation | Offer an update when applicable. | Use `adt-memory-bank` within the approved scope. |
 
 Only then hand off to `/adt-commit` (the commit skill repeats the same asks if still pending — idempotent skip when user already answered **pular** this turn).
 

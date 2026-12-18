@@ -74,7 +74,7 @@ Tracks are **recommendations**, never prerequisites between each other. Classic 
 
 | Flow | Entry skills |
 |------|----------------|
-| Repo documentation (RAG) | `adt-document-plan` → `adt-document-implement` |
+| Repo documentation (RAG) | `adt-memory-bank` |
 | Build / test | `adt-run-tests`; .NET repair `adt-repair-dotnet-build`; coverage `adt-test-coverage` when the PLAN asks |
 | EF migration | `adt-ef-add-migration` |
 | Message consumer | `adt-scaffold-message-handler` |

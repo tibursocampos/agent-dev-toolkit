@@ -191,7 +191,7 @@ function Test-PlanFilePath([string] $FilePath) {
     return $false
 }
 
-$script:ToolkitSddSkillNameAlternatives = 'adt-sdd-spec|adt-sdd-plan|adt-sdd-develop|adt-orchestrate-analyze|adt-orchestrate-prepare|adt-orchestrate-implement|adt-commit|adt-push|adt-code-review|adt-developer|adt-document-plan|adt-document-implement|adt-refine-story|adt-requirement-review|adt-split-story-checklist|adt-repair-dotnet-build|adt-test-coverage|adt-run-tests|adt-ef-add-migration|adt-scaffold-message-handler|adt-refactor|adt-api-integrate|adt-performance-profile|adt-containerize|adt-i18n-manager'
+$script:ToolkitSddSkillNameAlternatives = 'adt-sdd-spec|adt-sdd-plan|adt-sdd-develop|adt-orchestrate-analyze|adt-orchestrate-prepare|adt-orchestrate-implement|adt-commit|adt-push|adt-code-review|adt-developer|adt-refine-story|adt-requirement-review|adt-split-story-checklist|adt-repair-dotnet-build|adt-test-coverage|adt-run-tests|adt-ef-add-migration|adt-scaffold-message-handler|adt-refactor|adt-api-integrate|adt-performance-profile|adt-containerize|adt-i18n-manager'
 
 $script:ToolkitPreferencesDefaults = [ordered]@{
     caveman_mode      = $true

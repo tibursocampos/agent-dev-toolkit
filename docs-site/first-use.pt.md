@@ -82,7 +82,5 @@ Para uma iniciativa, você pode criar um EPIC e depois iniciar O1 para uma featu
 | `adt-open-github-pr` | Um pull request com `gh` | `/adt-open-github-pr` |
 | `adt-help-skills` | O catálogo instalado, `CATALOG.md` e `OPERATOR.md` | `/adt-help-skills` |
 | `adt-settings` | Consulta ou salva o modelo e o esforço gerais dos subagentes, ou volta a herdar | `/adt-settings` |
-| `adt-document-plan` | `docs/overview.md` e o plano de documentação | `/adt-document-plan` |
-| `adt-document-implement` | Um passo pendente de documentação | `/adt-document-implement` |
 
 São 16 skills de entrega, 15 de implementação e 21 de revisão/plataforma/git: 52 no total. Para uma feature, siga para [Entrega orquestrada](orchestrated-delivery.md).

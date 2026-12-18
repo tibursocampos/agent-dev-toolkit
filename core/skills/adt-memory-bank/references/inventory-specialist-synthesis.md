@@ -2,6 +2,8 @@
 
 Contract id: `inventory-specialist-synthesis`. Load **after** Step 5 inventory and **before** (or as the first pass of) Step 6 scaffold/refresh fills. Applies to `/adt-memory-bank` create | refresh | refresh-light.
 
+For each relevant topic record source, bank destination, evidence, conflict and coverage state. Preserve human text; identify missing, inaccessible, conflicting or truncated sources without claiming full coverage. Read `docs/` without modifying it. Validate relative bank links and attachments; for a global bank describe repository-relative source paths as text. Report refresh-light as partial.
+
 **Language:** English identifiers and reason codes. Operator chat follows session language (`LANGUAGE.md`). Portable paths only (`STORAGE.md` § Portable path).
 
 Companions: `MEMORY-BANK.md`, `SELECTIVE-RETRIEVAL.md`, `_shared/agents/SPAWN.md`, `_shared/agents/ROSTER.md`, `references/inventory-fallback.md`, `references/template-map.md`.

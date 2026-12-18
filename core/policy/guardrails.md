@@ -83,7 +83,6 @@ The question mechanism, option ids, and observable answer rules are defined in `
 - Classic SDD uses the cadence selected for the approved PLAN: `step_by_step` stops after one step, while `continuous` advances through eligible steps until completion or a real blocker.
 - ADT Delivery follows its own approved plan and selected `step_by_step` or `continuous` cadence. In `continuous`, the initial authorization covers only the eligible steps of that exact approved plan; a blocker, a material scope, input or approval change, or an action needing separate authorization stops the sequence. Its implementation skill defines progress, validation and review.
 - Orchestrated Delivery O3 is serial: one child implements one PLAN step at a time. Its `step_by_step` or `continuous` cadence controls whether the parent stops or dispatches the next eligible step after reconciliation. SESSION flags and claims are not required for Classic/O3 execution.
-- `adt-document-implement`: exactly **one** documentation plan step per session.
 
 Handoffs cite a **portable** PLAN path only (e.g. `features/NNN-slug/USnn/PLAN/PLAN_NNN_*.md`) — see `STORAGE.md` § Portable path. Cadence does not bypass dependencies, acceptance, required validation, approved scope, or separate authorization for consequential actions.
 
@@ -111,7 +110,7 @@ Persist progress in the owning workflow's canonical artifact. For Classic SDD an
 
 ## 7. Session state
 
-Classic SDD and Orchestrated Delivery use the canonical PLAN for implementation progress and do not require SESSION flags or PLAN claims to authorize or advance work. `SESSION.md` and its helpers remain available only to consumers that explicitly retain those contracts, including `adt-document-implement`; do not apply their gates globally by analogy.
+Classic SDD and Orchestrated Delivery use the canonical PLAN for implementation progress and do not require SESSION flags or PLAN claims to authorize or advance work. `SESSION.md` and its helpers remain available only to consumers that explicitly retain those contracts, where explicitly required; do not apply their gates globally by analogy.
 
 ---
 

@@ -57,7 +57,7 @@ skill-id/
 
 Alternate folder name (existing convention): `reference/` (singular). Assert accepts either `references/` or `reference/` as a valid split.
 
-Examples that use the split: `adt-orchestrate-analyze`, `adt-orchestrate-prepare`, `adt-orchestrate-implement`, and Wave 1A skills such as `adt-code-review`, `adt-open-github-pr`, `adt-test-coverage`, `adt-sdd-develop`, `adt-refine-story`, `adt-split-story-checklist`, `adt-document-plan`, `adt-commit`.
+Examples that use the split: `adt-orchestrate-analyze`, `adt-orchestrate-prepare`, `adt-orchestrate-implement`, and Wave 1A skills such as `adt-code-review`, `adt-open-github-pr`, `adt-test-coverage`, `adt-sdd-develop`, `adt-refine-story`, `adt-split-story-checklist`, `adt-commit`.
 
 ## Enforcement
 

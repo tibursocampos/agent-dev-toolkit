@@ -6,7 +6,7 @@
 
 ## 0.1. Read project router docs (critical)
 
-If the repository has `AGENTS.md` or `README.md` at the root, read the sections relevant to your task. Project docs override generic toolkit defaults.
+Follow the repository-context contract in `_shared/skill-boilerplate.md`, including hierarchical `AGENTS.md` and the configured memory bank. Read relevant root `README.md` sections when present. Project docs override generic toolkit defaults within the instruction hierarchy.
 
 | Source | Rule |
 |--------|------|

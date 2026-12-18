@@ -121,8 +121,8 @@ Resume caveman after the clear part is done.
 | `adt-delivery-flow` outside refine and plan | **LITE** |
 | `adt-sdd-spec`, `adt-sdd-plan` | **LITE** |
 | `adt-orchestrate-analyze`, `adt-orchestrate-prepare` | **LITE** |
-| `adt-document-plan`, `adt-refine-story`, `adt-requirement-review`, `adt-memory-bank` | **LITE** |
-| `adt-sdd-develop`, `adt-orchestrate-implement`, `adt-document-implement` | **FULL** (or prefs level if lower) |
+| `adt-refine-story`, `adt-requirement-review`, `adt-memory-bank` | **LITE** |
+| `adt-sdd-develop`, `adt-orchestrate-implement` | **FULL** (or prefs level if lower) |
 | `adt-delivery-implement` | **FULL** (or prefs level if lower) |
 | `adt-split-story-checklist`, `adt-code-review`, `adt-developer`, `adt-repair-dotnet-build`, `adt-test-coverage`, `adt-run-tests` | **FULL** |
 | `adt-*-developer`, ops (`adt-api-integrate`, `adt-containerize`, `adt-i18n-manager`, `adt-performance-profile`, `adt-refactor`) | **FULL** |
