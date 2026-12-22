@@ -38,6 +38,8 @@ Implementation and closeout use the plan's accepted scope and validation evidenc
 
 - Tracks are recommendations; Classic SDD does not require Orchestrated Delivery first.
 - Only a material unanswered decision blocks the work it affects. Independent work may continue.
+- A material doubt is never decided by the planner or implementer: it is asked once, stays `pending`, and stops only the work that depends on it.
+- Development skills offer one optional memory-bank `refresh` at the end of the cycle (`confirm` or `skip`); ADT Delivery records its own planned update. Details: [Using skills](using-skills.md#memory-bank).
 - Drafting and saving documents during an authorized analysis or planning stage is preparation. The approval boundary is the complete plan before implementation.
 - Generic document diagnostics, exact headings, optional sidecars, and progress claims do not add approval gates.
 - A correction triggers only the checks whose evidence it invalidates. Security, architecture, and data reviews are requested when a concrete risk warrants them, not as a universal per-step checklist.

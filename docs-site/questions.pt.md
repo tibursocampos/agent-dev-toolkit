@@ -65,6 +65,8 @@ O agente usa somente a linha do próprio host. Um nome de ferramenta nesta tabel
 
 Somente a sessão principal faz perguntas a você. Subagentes nunca perguntam diretamente. Quando um subagente precisa de uma resposta, ele para e informa a pergunta no seu recibo. A sessão principal então pergunta a você e espera.
 
+Uma dúvida sobre negócio, arquitetura, escopo ou comportamento nunca é decidida pelo planejador nem pelo implementador. Ela é perguntada uma vez pelo componente de pergunta. A pergunta fica `pending` até que uma resposta seja processada, e somente o trabalho que depende dela para. O trabalho independente continua. Um subagente que não consegue decidir essa dúvida para e informa `needs-confirm.` no seu recibo; a sessão principal repassa a pergunta.
+
 ## Perguntas de texto livre
 
 Algumas perguntas são abertas de propósito. As perguntas de intake do `adt-sdd-spec` são um exemplo. Elas não têm um conjunto fixo de ids, e a sua resposta é registrada como texto. A pergunta continua esperando até você responder.
