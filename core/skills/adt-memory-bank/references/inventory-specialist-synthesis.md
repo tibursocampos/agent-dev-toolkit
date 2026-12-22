@@ -20,7 +20,7 @@ Turn **read-only inventory evidence** into **actionable bank fills** via roster 
 Step 5 inventory (sources.json v3)
   → signal map from inventory_summary / stack_hints / curated sources[]
   → specialist synthesis (spawn ≤4 or thin in-skill)
-  → merge receipts into GENERATED regions + gaps.md (+ phase-2 when BLOCKING)
+  → merge receipts into template-owned sections + gaps.md (+ phase-2 when BLOCKING)
   → Step 6 scaffold/refresh completes
   → Step 7 report (include synthesis roles used)
 ```
@@ -30,7 +30,7 @@ Step 5 inventory (sources.json v3)
 | Inventory | Script or `inventory-fallback.md` | `.inventory/sources.json` governance fields |
 | Signal map | `status`, `status_reason`, `inventory_hash`, `inventory_summary`, `stack_hints`, capped `sources[]` summaries | Role list + target bank files |
 | Specialist synthesis | Portable `bank_root` + named bank paths + inventory governance + **short** source summaries | Receipts: facts for architecture / domain / risks / phase-2 |
-| Merge | Specialist receipts | GENERATED blocks, `gaps.md` (preserve `BLOCKING:`), phase-2 stubs when relevant |
+| Merge | Specialist receipts | template-owned sections, `gaps.md` (preserve `BLOCKING:`), phase-2 files when relevant |
 
 **Thin trivial:** single obvious stack with no domain/schema/auth signals → synthesize **in-skill** from inventory + README/AGENTS (no Agent). Any multi-file uncertainty, persistence, auth/PII, or architecture ambiguity → spawn specialists.
 
@@ -44,7 +44,7 @@ Use **ROSTER** role ids (`ROSTER.md`) — stable toolkit ids only (do **not** in
 | Greenfield / no established style / domain boundaries | `architect` | `architecture.md`, `domain-knowledge.md` |
 | Persistence / DDL / migrations / DbContext | `database` | `database-schema.md` (phase 2 **BLOCKING** when DDL cited), `gaps.md` |
 | Auth / secrets / PII / supply-chain tokens | `security` | `known-risks.md`, `gaps.md` (env **names** only) |
-| Stack / lockfile / tooling only (no domain ambiguity) | *(in-skill — no Agent)* | `tech-stack.json`, `conventions.md` GENERATED from `stack_hints` |
+| Stack / lockfile / tooling only (no domain ambiguity) | *(in-skill — no Agent)* | `tech-stack.json`, `conventions.md` (stack hints) |
 
 Spawn **in parallel** within SPAWN ≤4 cap when independent. Parent stays lean: goals, paths, receipts — **no** app code from specialists. Do **not** spawn `qa_checklist` as an Agent.
 
@@ -55,7 +55,7 @@ Pass **only**:
 1. Portable `bank_root` and **named** target file paths (e.g. `memory-bank/architecture.md`)
 2. Inventory governance: `status`, `status_reason`, `inventory_hash`, `inventory_summary`
 3. Cap of curated `sources[]` path+summary lines (prefer ≤20; never entire tree)
-4. Mode: `create` | `refresh` | `refresh-light` (refresh-light → GENERATED/`tech-stack.json` only)
+4. Mode: `create` | `refresh` | `refresh-light` (refresh-light → `## Inventory summary` sections and `tech-stack.json` only)
 
 Receipt (en-US): role, target paths, ≤5 bullets of evidenced facts, open gaps (`BLOCKING:` when Prior already has DDL/OpenAPI/UI map). Parent merges; specialists **must not** Write app/test source.
 

@@ -1,16 +1,24 @@
 # Known risks
 
-| Risk | Area | Mitigation / note |
-|------|------|-------------------|
-| {{RISK}} | {{AREA}} | {{MITIGATION}} |
+## Index
+
+- Responde: footguns, fragile areas and operational gotchas.
+- Ler quando: before editing a fragile area or running an operation.
+- Seções: Risks, Fragile areas, Operational gotchas, Notes.
+
+## Risks
+
+| Risk | Area | Mitigation / note | Fontes |
+|------|------|-------------------|--------|
+| {{RISK}} | {{AREA}} | {{MITIGATION}} | {{SOURCE_REFS}} |
 
 ## Fragile areas
 
-- {{FRAGILE_PATH_OR_MODULE}}
+- {{FRAGILE_PATH_OR_MODULE}} — Fontes: {{SOURCE_REFS}}
 
 ## Operational gotchas
 
-- {{GOTCHA}}
+- {{GOTCHA}} — Fontes: {{SOURCE_REFS}}
 
 ## Notes
 

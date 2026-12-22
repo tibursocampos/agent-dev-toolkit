@@ -9,7 +9,7 @@ Use the approved PLAN as the source for implementation scope, step order, accept
 - Confirm the step's dependencies are complete and its acceptance is clear enough to evaluate.
 - Identify applicable validation and any material unresolved decision. A checklist or sidecar is optional unless the current invocation explicitly adopted it.
 
-If a missing or conflicting item could materially change scope, behavior, acceptance, access, or implementation, stop only the affected work and name the needed decision or evidence.
+If a missing or conflicting item could materially change scope, behavior, acceptance, access, or implementation, stop only the affected work, name the needed decision or evidence, and ask the decision per `_shared/agents/QUESTIONS.md`.
 
 ## Step lifecycle
 

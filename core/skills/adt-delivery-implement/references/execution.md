@@ -1,14 +1,14 @@
 # Executing the approved steps
 
 ## Cadence
-- `step_by_step`: stop after each completed NON-final step and wait for the next instruction. Completing the last step proceeds directly to criterion tests and closeout without another permission.
+- `step_by_step`: stop after each completed NON-final step and wait for the next instruction (cadence owner: `{{GUARDRAILS_PATH}}` section 3). Completing the last step proceeds directly to criterion tests and closeout without another permission.
 - `continuous`: run all approved steps until complete or blocked.
 - The progress table follows `{{TOOLKIT_ROOT}}/skills/_shared/adt-delivery/DISPLAY.md` in both cadences.
 - `orchestrator_mode` (preferences): `always` delegates every step to a child; `adaptive` keeps in the parent only the trivial work defined in `{{TOOLKIT_ROOT}}/skills/_shared/agents/SPAWN.md` ("Delegation checklist"). Applies when subagents are `native`.
 
 ## Doing the work
 - Implement each step within its planned paths and outcomes. Read the applicable structure, architecture, stack and testing references from the plan's `Guidelines:` index. Reuse the target repository's observed conventions where they settle implementation or test style.
-- If a step leaves a business or architecture decision open, do not decide it: mark the step BLOCKED, record the missing decision in Progress, and ask the operator once. Style, naming and project patterns are settled from the existing code and recorded in the step.
+- If a step leaves a business, architecture, scope or behavior decision open, do not decide it: mark the step BLOCKED, record `<state>. Cause: <cause>. Needed: <action>.` in Progress, ask the operator once per `{{TOOLKIT_ROOT}}/skills/_shared/agents/QUESTIONS.md`, and continue only the steps that do not depend on it. Style, naming and project patterns are settled from the existing code and recorded in the step.
 - A step that names a domain skill (`adt-ef-add-migration`, `adt-i18n-manager`, `adt-containerize`, `adt-test-coverage`, `adt-repair-dotnet-build`) invokes that skill for that step, inside the step's paths. No other domain skill runs.
 - Check dependencies and current state before every step and on resume.
 - When subagents are available, delegate proportionally to scope and risk, with scoped file ownership and a receipt. Follow `{{TOOLKIT_ROOT}}/skills/_shared/agents/SPAWN.md`. Without subagents, implement in the current context.
@@ -33,7 +33,7 @@ Every child prompt states, in English:
 5. Run the closeout (`references/closeout.md`).
 
 ## Scope control
-- Before any unplanned file or step, consult the operator.
+- Before any unplanned file or step, ask the operator once per `{{TOOLKIT_ROOT}}/skills/_shared/agents/QUESTIONS.md`; only the work that needs it waits.
 - Record the approved amendment and obtain renewed approval for material changes, per `{{TOOLKIT_ROOT}}/skills/_shared/adt-delivery/PLAN-LIFECYCLE.md`.
 - Do not silently expand scope. Suggestions from agents or reviewers are not authorized scope.
 
@@ -47,5 +47,5 @@ Every child prompt states, in English:
 ## After a child returns
 - Re-read the persisted `PLAN.md` and reconcile the child's receipt with it and with the actual diff before marking a step COMPLETED.
 - Check that the files in the receipt are inside the step's planned paths and that the reported checks match what the step declares.
-- Out-of-plan file, failed check or missing evidence: record the step as BLOCKED (or leave it IN_PROGRESS) with the blocker and the next action; do not advance and do not retry automatically. If an unplanned file needs approval, ask the operator once.
+- Out-of-plan file, failed check or missing evidence: record the step as BLOCKED (or leave it IN_PROGRESS) with the blocker and the next action; do not advance and do not retry automatically. If an unplanned file needs approval, ask the operator once per `{{TOOLKIT_ROOT}}/skills/_shared/agents/QUESTIONS.md`; only that step waits.
 - With `step_by_step`, stop after reconciling the single completed step, unless it is the final step.

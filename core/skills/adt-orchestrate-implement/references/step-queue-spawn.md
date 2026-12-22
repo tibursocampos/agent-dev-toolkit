@@ -18,7 +18,7 @@ Assign one bounded step to one child using `adt-sdd-develop`. Include:
 - the step body verbatim, including its contract excerpt and its paths;
 - only relevant context and authorized evidence paths;
 - requested validation, if stated in the PLAN or needed for the acceptance;
-- instruction to return changed paths, outcome, checks performed or deferred, and any blocker; a missing business or architecture decision goes in `blockedReason` naming the decision (no new receipt field).
+- instruction to return changed paths, outcome, checks performed or deferred, and any blocker; a missing business, architecture, scope or behavior decision goes in `blockedReason` as one line of at most 300 characters in the form `<state>. Cause: <cause>. Needed: <action>.`, with `status: blocked` (`RECEIPT.md`, `blockedReason` row and `adt-sdd-develop` row). No new receipt field and no `needs-confirm.` token in an O3 relay.
 
 Do not pass unrelated story data or full document bodies. Preserve repository path-containment rules. If native child dispatch is unavailable, provide the same single-step manual `/adt-sdd-develop` handoff with `invocation_context=orchestrated` and stop. Neither a spawned nor a manual executor writes the PLAN. The coordinator may mark `IN_PROGRESS` only once execution is observed.
 

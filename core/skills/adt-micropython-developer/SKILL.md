@@ -151,6 +151,8 @@ memory headroom, timing, radio behavior, recovery, or hardware safety. Do not
 claim a deployment method or device capability merely because another ESP32 or
 ESP8266 configuration supports it.
 
+Before final validation and review (or before the handoff when the skill has none), once per cycle, follow `{{TOOLKIT_ROOT}}/skills/_shared/developer-common/step-6-memory-bank-offer.md`.
+
 ### 3.1 Security and Arduino Cloud boundaries
 
 - Treat TLS, certificate or hostname validation, OTA, secure storage, secure

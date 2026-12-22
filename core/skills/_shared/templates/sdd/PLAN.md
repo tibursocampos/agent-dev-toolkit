@@ -9,6 +9,15 @@ Use the sections needed to make this work executable. Remove unused prompts. The
 | **Escopo aprovado** | [resultado e limites; preencher após a aprovação] |
 | **Cadência** | [step_by_step / continuous, se definida; caso contrário, resolver no início da implementação] |
 
+## Index
+
+| Pergunta | Onde está |
+|----------|-----------|
+| Escopo vigente | `## Objective and boundaries`, `## Plan approval` |
+| Decisões e contratos | `## Technical design and decisions`, `## Open decisions (when applicable)` |
+| Etapas | `## Step details` |
+| Progresso (onde está) | `## Implementation progress` (única tabela de execução) |
+
 ## Related
 
 | Relação | Path portátil |
@@ -56,19 +65,19 @@ Allowed states: `PENDING`, `IN_PROGRESS`, `BLOCKED`, `COMPLETED`. Derive counts 
 
 ## Step details
 
-Describe each executable step below. This description complements the table; do not repeat dependencies or status. Include the objective, planned changes, limits, verifiable acceptance, and required validation. Give each step a useful reference ID without requiring a specific format as an authorization condition.
+Describe each executable step below following `skills/_shared/sdd-artifacts/EXECUTABLE-STEP.md`. This description complements the table; do not repeat dependencies or status. Include the objective, planned changes, limits, verifiable acceptance, and required validation. Give each step a useful reference ID without requiring a specific format as an authorization condition.
 
 ### S1 — [step outcome]
 
 - **Objetivo:** [resultado observável]
 - **Pré-condições:** [entradas ou condições necessárias além das dependências da tabela, quando relevantes]
-- **Pontos de entrada:** [caminhos portáteis e símbolos existentes ou a criar]
-- **Alterações previstas:** [comportamentos e artefatos dentro do escopo, com limites explícitos]
+- **Arquivos:** [uma linha por arquivo: `modify <caminho portátil>` ou `create <caminho portátil>`]
+- **Símbolos:** [`path:symbol` com `path:line` lido nesta sessão, ou `create`]
 - **Trecho de contrato:** [bloco de código exato quando o passo cria ou altera contrato; senão `n/a`]
-- **Verificado no código:** [`path:symbol` lidos nesta sessão; itens a criar marcados `criar`]
+- **Edições:** [itens numerados, uma alteração por item; para texto existente, o texto antigo exato e o texto novo exato; para `create`, o conteúdo]
 - **Erros e casos de borda:** [tratamento previsto quando afeta o passo]
-- **Aceite:** [resultado verificável e referência ao comportamento no PRD quando aplicável]
-- **Validação:** [verificação necessária e evidência esperada; explicar se não houver teste específico]
+- **Aceite:** [IDs dos critérios cobertos pelo passo; comportamento no PRD quando aplicável]
+- **Validação:** [um comando e o filtro dele; evidência esperada]
 - **Risco ou dependência externa (quando relevante):** [impacto e encaminhamento]
 
 ## Open decisions (when applicable)

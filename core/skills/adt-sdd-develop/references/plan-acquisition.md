@@ -21,7 +21,7 @@ Normalize separators, reject traversal, and ensure the resolved path stays insid
 6. Resolve the selected cadence using `references/develop-modes.md`. Direct Classic may proceed through the approved scope in `continuous`; `step_by_step` stops after one completed step.
 7. Preserve any external-access target and operation limits stated by the PLAN. Use `CLASSIC-EXTERNAL-ACCESS.md` where relevant; block if the required access boundary is unavailable. A fixture or receipt does not grant filesystem authority.
 
-If the canonical PLAN is missing, use the shared `PIPELINE.md` missing-PLAN path; this skill does not create a PRD or PLAN. If the requested step is absent, a dependency is incomplete, approval does not cover it, or a material decision remains open, stop and identify the affected work and next action.
+If the canonical PLAN is missing, use the shared `PIPELINE.md` missing-PLAN path; this skill does not create a PRD or PLAN. If the requested step is absent, a dependency is incomplete, approval does not cover it, or a material decision remains open, stop only the affected work, identify it with its next action, and ask any decision per `_shared/agents/QUESTIONS.md`; independent work continues.
 
 ## O3 handoff
 

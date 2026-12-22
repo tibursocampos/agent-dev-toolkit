@@ -10,6 +10,15 @@ Use the sections that explain the requested behavior. Remove unused prompts and 
 | **Prioridade** | [quando definida] |
 | **Stack / repositório** | [quando relevante] |
 
+## Index
+
+| Pergunta | Onde está |
+|----------|-----------|
+| Escopo vigente | `## Scope`, `## Outcome and context` |
+| Decisões e contratos | `## Material decisions and questions`, `### Rules, contracts, and integrations (when relevant)` |
+| Etapas | PLAN em `## Related`, quando existir |
+| Progresso (onde está) | tabela `## Implementation progress` do PLAN em `## Related`, quando existir |
+
 ## Related
 
 | Relação | Path portátil |

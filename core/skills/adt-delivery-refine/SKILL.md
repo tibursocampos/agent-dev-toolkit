@@ -84,11 +84,7 @@ After Step 0: **Read `references/command.md`** for ordered step discovery; then 
 
 ## Executable steps (mandatory)
 
-Every step you write, check or execute must be executable by a less capable agent that reads only the step, the files it names and the decisions it cites. Full rule: `{{TOOLKIT_ROOT}}/skills/_shared/sdd-artifacts/EXECUTABLE-STEP.md`.
-- Each step lists exact files (`modify` or `create`), exact symbols (with `path:line` read in this session, or `create`), a code block for each contract it creates or changes, numbered edits, a validation command with its filter, and acceptance IDs.
-- Forbidden in approved steps: `a confirmar`, `TBD`, `se necessário`, `ajustar se`, `conforme adequado`, `decidir`, `escolher`, `etc.`, and a reference to another step's result without its excerpt.
-- Planner: before presenting, check each step with the three questions in that file (files exist or `create`; symbols read or `create`; no forbidden word). Fix each `no` once.
-- Implementer: if a step fails those questions, mark it BLOCKED with `plan defect: <what is missing>` and return to the planner. Do not guess. Business or architecture decisions go to the operator, once.
+Every step you write, check or execute follows `{{TOOLKIT_ROOT}}/skills/_shared/sdd-artifacts/EXECUTABLE-STEP.md`: required fields, forbidden words, planner self-check and implementer rule. A business, architecture, scope or behavior doubt is never decided by the planner or implementer: ask it per `{{TOOLKIT_ROOT}}/skills/_shared/agents/QUESTIONS.md` and continue only independent work.
 
 ## Must not
 
@@ -110,7 +106,7 @@ Every step you write, check or execute must be executable by a less capable agen
 | refine done, invoked directly | `adt-delivery-plan - <portable-plan-path>` |
 | refine done in analysis mode, invoked directly | findings report, then the offer to plan; wait |
 | refine invoked by adt-delivery-flow | return control to the coordinator; no handoff text to the operator |
-| open material question | stay in this skill, ask once and wait |
+| open material question | stay in this skill, ask once per `{{TOOLKIT_ROOT}}/skills/_shared/agents/QUESTIONS.md`; only the work that depends on the answer waits |
 
 Example:
 

@@ -80,8 +80,8 @@ The question mechanism, option ids, and observable answer rules are defined in `
 
 ## 3. Develop step scopes and cadence
 
-- Classic SDD uses the cadence selected for the approved PLAN: `step_by_step` stops after one step, while `continuous` advances through eligible steps until completion or a real blocker.
-- ADT Delivery follows its own approved plan and selected `step_by_step` or `continuous` cadence. In `continuous`, the initial authorization covers only the eligible steps of that exact approved plan; a blocker, a material scope, input or approval change, or an action needing separate authorization stops the sequence. Its implementation skill defines progress, validation and review.
+- Classic SDD uses the cadence selected for the approved PLAN: `step_by_step` stops after one step, while `continuous` advances through eligible steps until completion or a real blocker. Authorized work that is not blocked does not wait for a `continue` message; `step_by_step` waits after each step because the operator chose that cadence. A material doubt stops only the work that depends on it (`## Open questions`).
+- ADT Delivery follows its own approved plan and selected `step_by_step` or `continuous` cadence. In `continuous`, the initial authorization covers only the eligible steps of that exact approved plan; a blocker, a material scope, input or approval change, or an action needing separate authorization stops the affected work, and independent eligible steps continue. Its implementation skill defines progress, validation and review.
 - Orchestrated Delivery O3 is serial: one child implements one PLAN step at a time. Its `step_by_step` or `continuous` cadence controls whether the parent stops or dispatches the next eligible step after reconciliation. SESSION flags and claims are not required for Classic/O3 execution.
 
 Handoffs cite a **portable** PLAN path only (e.g. `features/NNN-slug/USnn/PLAN/PLAN_NNN_*.md`) — see `STORAGE.md` § Portable path. Cadence does not bypass dependencies, acceptance, required validation, approved scope, or separate authorization for consequential actions.

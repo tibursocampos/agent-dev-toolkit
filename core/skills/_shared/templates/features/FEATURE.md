@@ -8,6 +8,15 @@
 | **Nature (when known)** | greenfield \| brownfield \| operational |
 | **Complexity (when useful)** | trivial \| medium \| complex |
 
+## Index
+
+| Pergunta | Onde está |
+|----------|-----------|
+| Escopo vigente | `## Goals`, `## Non-goals`, `## Macro acceptance criteria` |
+| Decisões e contratos | `## Decisions`, `## Open questions` |
+| Etapas | `## Histórias`; STORY e PLAN em `## Related` |
+| Progresso (onde está) | tabela `## Implementation progress` do PLAN de cada história, em `## Related` |
+
 ## Problem
 
 {{PROBLEM}}

@@ -54,7 +54,7 @@ Write `sources.json` as:
 
 ### Other writes
 
-1. `gaps.md` — preserve human notes and any line containing `BLOCKING:`; remove obsolete generated checklist stubs. Do not create generic unchecked items or infer gaps from absent phase-2 signals. Synthesis marks its own actionable gaps with `<!-- bank-gap:generated -->` and reconciles only marked lines on full refresh, preserving unmarked notes and all BLOCKING lines.
+1. `gaps.md` - keep `## Notes` text and every BLOCKING line; remove legacy checklist stubs only; generated claims and gap lines follow `MEMORY-BANK.md` rule 11 (non-pruning). Do not create generic unchecked items or infer gaps from absent phase-2 signals. Synthesis records its actionable gaps under `## Open gaps` and conflicts under `## Conflicts`, and reconciles those lines by evidence on full refresh.
 2. Append `refresh-history.jsonl`.
 3. Surface `status` / `status_reason` / `inventory_hash` / `inventory_summary` in the skill report.
 

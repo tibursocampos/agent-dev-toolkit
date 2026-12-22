@@ -142,7 +142,7 @@ Use alone on a line when the pass cannot proceed:
 
 | Token | Meaning |
 |-------|---------|
-| `needs-confirm.` | User must approve scope/path before continue |
+| `needs-confirm.` | User must approve scope/path before continue, or decide a business, architecture, scope or behavior doubt the child cannot decide (the parent asks it per `QUESTIONS.md`) |
 | `too-big.` | Scope exceeds one specialist pass; split stories or ask parent |
 | `No match.` | No relevant finding in scoped files |
 

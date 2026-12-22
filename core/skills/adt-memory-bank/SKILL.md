@@ -19,7 +19,7 @@ Credits: memory-bank ideas inspired in part by [github/spec-kit](https://github.
 
 Invoke when the user asks for: `/adt-memory-bank`, `init memory bank`, `refresh memory bank`, or when Orchestrated Delivery Step 0 / Step N (`MEMORY-BANK.md`) requires create/refresh/refresh-light.
 
-Optional args: `create` (default if missing), `refresh`, `refresh-light`, path to consumer repo.
+Optional args: `create` (default if missing), `refresh`, `refresh-light`, path to consumer repo, and the offer-only parameters `offer_confirmed=true`, `bank_root=<path>`, `language=<label>` (see Process 4).
 
 ## Outcome
 
@@ -31,6 +31,7 @@ memory-bank/
   domains/                # domain deep dives, when applicable
   integrations/           # integration guides, when applicable
   operations/             # operation and troubleshooting, when applicable
+  architecture/           # architecture deep dives, when applicable
   project-context.md
   tech-stack.json
   architecture.md
@@ -130,6 +131,8 @@ Ask a confirmation question in the user chat language, rendered from a localized
 
 Write only after `confirm`.
 
+**Offer exception.** When the call passes `offer_confirmed=true` with mode `refresh` from the end-of-cycle offer (`{{TOOLKIT_ROOT}}/skills/_shared/developer-common/step-6-memory-bank-offer.md`), the operator's `confirm` on that offer is this confirmation. Skip the question above and step 3b, because the offer passes the recorded `language`. Go to Step 5. The offer already showed mode, `bank_root`, language and files. Every other invocation keeps this gate.
+
 ### 5. Inventory (read-only scan of consumer)
 
 **Script resolution order** (do **not** Glob only under the host skills install root — sync does not publish `scripts/`):
@@ -175,15 +178,17 @@ Load `references/inventory-specialist-synthesis.md`. Map inventory signals → r
 
 | Mode | Action |
 |------|--------|
-| create | Copy templates from `templates/memory-bank/`; fill GENERATED regions + obvious fields from inventory/README/AGENTS **and** Step 5b synthesis receipts (`references/template-map.md`, `references/tech-stack.md`, `references/inventory-specialist-synthesis.md`) |
-| refresh | Re-run inventory and perform the full source-backed reconciliation below; update GENERATED regions and `tech-stack.json`; preserve human prose outside markers and report conflicts |
-| refresh-light | Re-run inventory; update GENERATED regions and `tech-stack.json` only; Step 5b only for thin stack hints (no full prose rewrite); append history with `action: refresh-light`. If `caveman_mode` ON and narrative files are large, **offer** (do not auto-run) compact via `COMPACT.md` for `known-risks.md` / feature `CONTINUITY.md` after inventory. |
+| create | Copy templates from `templates/memory-bank/`; fill template-owned sections + obvious fields from inventory/README/AGENTS **and** Step 5b synthesis receipts (`references/template-map.md`, `references/tech-stack.md`, `references/inventory-specialist-synthesis.md`) |
+| refresh | Re-run inventory and perform the full source-backed reconciliation below; rewrite the template-owned sections from evidence and update `tech-stack.json`; keep human content and report conflicts |
+| refresh-light | Re-run inventory; update the `## Inventory summary` sections and `tech-stack.json` only; Step 5b only for thin stack hints (no full prose rewrite); append history with `action: refresh-light`. If `caveman_mode` ON and narrative files are large, **offer** (do not auto-run) compact via `COMPACT.md` for `known-risks.md` / feature `CONTINUITY.md` after inventory. |
+
+Ownership is by section heading (`MEMORY-BANK.md` rule 5). `refresh` rewrites the template-owned sections from evidence; `refresh-light` updates only the `## Inventory summary` sections and `tech-stack.json`. Loose content is incorporated into the section the template defines for it, as ordinary documentation: never tagged, prefixed or commented.
 
 Full refresh reconciliation (not required for refresh-light):
 
 1. Treat inventory as a starting index, not an exhaustive repository scan. Discover relevant module roots, nested project manifests, repository instructions, documentation, entry points, tests, schemas and API/UI contracts using targeted file listings and searches. Exclude generated/vendor/build outputs and secret content. Follow references into additional sources when needed; do not read every file indiscriminately.
-2. For each MVP file and each applicable phase-2 file, inspect its existing content and representative current sources. Record portable source paths and classify coverage as reviewed, not applicable, or unverified with a reason. Update supported generated facts, remove obsolete generated claims, and create applicable missing files. Follow source references until material open questions are resolved or a concrete limitation remains.
-3. Preserve human-authored text outside markers; compare it to current evidence and report conflicts or stale statements with paths. Do not silently overwrite it. Reconcile `gaps.md`: only unresolved, actionable uncertainties or conflicts belong there; retain human notes and blocking drift until reviewed. Mark each synthesis-owned gap line with `<!-- bank-gap:generated -->`; inventory may prefix it with `Preserved note (validity unverified): `. On full refresh inspect those marked lines against current evidence and remove the entire line when resolved; keep unresolved marked lines. Unmarked lines are human-owned and must not be removed automatically. Never remove BLOCKING lines automatically, even if marked. Do not label absent phase-2 signals as unresolved gaps.
+2. For each MVP file and each applicable phase-2 file, inspect its existing content and representative current sources. Record portable source paths and classify coverage as reviewed, not applicable, or unverified with a reason. Update supported generated facts, remove a generated claim only when its source no longer exists in the repository (`MEMORY-BANK.md` rule 11), and create applicable missing files. Follow source references until material open questions are resolved or a concrete limitation remains.
+3. Compare human-authored content to current evidence and report conflicts or stale statements with paths. Content that fits no template section is incorporated as ordinary documentation (`MEMORY-BANK.md` rule 5), never tagged, prefixed or commented. When current code contradicts a claim, update the claim and log a `- [ ] Conflict:` line under `## Conflicts` in `gaps.md` (rule 10). Reconcile `gaps.md` by section: a line in `## Conflicts` or `## Open gaps` is removed only when the repository no longer contains what it records (rule 11), so check those lines against current evidence on full refresh; a `## Blocking` line is a human acknowledgement and is never removed or checked automatically; `## Notes` text is kept. Retain unresolved lines. Do not label absent phase-2 signals as unresolved gaps.
 4. Report per-document coverage, evidence paths, unresolved gaps, conflicts and discovery limitations. Inventory `ready` describes inventory integrity, not documentation completeness. Do not claim complete coverage when sources could not be inspected.
 
 Apply the same discovery and reconciliation to create. The bank is the sole destination for new project documentation: inspect existing `docs/` and other relevant documentation as sources, map each topic to an existing bank document or a linked deep dive under bank_root, and preserve meaningful examples, procedures, diagrams, assets and references. Prefer one authoritative bank location per topic; reconcile duplicate claims against source evidence. Preserve human prose and report conflicts instead of overwriting it. Write clear Markdown with task-oriented headings, source links and portable cross-links for both people and agents. Update README with a topic index and mark unverified coverage. Do not create a consumer `docs/` plan or product documentation outside bank_root.
@@ -194,11 +199,12 @@ Treat `docs/` as read-only: never modify, move or delete its files or attachment
 
 Rules:
 
-- Preserve `<!-- BEGIN GENERATED: … -->` / `<!-- END GENERATED: … -->` discipline (`references/generated-markers.md`)
+- Section ownership per `MEMORY-BANK.md` rule 5 (`references/generated-markers.md`)
 - **No secrets** - env names / `***` only (`references/secrets.md`)
 - Evidence-based domain/architecture; unknowns -> `gaps.md`
 - Phase 2 (`database-schema.md`, `api-contracts.md`, `component-catalog.md`): write from templates when relevant; if Prior/cited already has DDL/OpenAPI/UI map, those files are **BLOCKING** (promote immediately or `- [ ] BLOCKING:` until written)
 - Versioning / `.gitignore`: `references/versioning.md`. Dry-run checks: `references/dry-run.md`
+- Material claims cite `Fontes`. Rules 8-12 of `MEMORY-BANK.md` (Fontes, admission, conflicts, non-pruning, agent writing) apply. Current code wins over the bank.
 
 ### 7. Report + handoff
 
@@ -218,7 +224,7 @@ Handoff examples:
 - Create bank under `features/NNN-slug/`
 - Require external spec-tool CLI tooling (installers) or adopt an **external spec-tool constitution** (Skip D / REQ-013)
 - Introduce **tracker mutate** / work-item side effects, or **external spec-tool** trees (Skip D / REQ-013)
-- Skip confirm-before-write
+- Skip confirm-before-write, except the `offer_confirmed` path in Process 4.
 - Dump entire bank into orchestrator parent / specialist prompts (`SR-NO-FULL-DUMP` / `SELECTIVE-RETRIEVAL.md`)
 - Skip Step 5b when inventory signals domain / schema / auth ambiguity (thin-trivial stack-only may stay in-skill)
 - Do not ignore `IC-DIRECT-ORCHESTRATED` — resolve and apply `direct` vs `orchestrated` (`INVOCATION-CONTEXTS.md`)

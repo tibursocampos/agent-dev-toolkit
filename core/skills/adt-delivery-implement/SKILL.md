@@ -87,10 +87,10 @@ After gates: **Read `references/command.md`** for ordered step discovery; then l
 
 ### Step 3 - Show progress and execute approved steps
 1. Redraw the PLAN-step table at each display point of `DISPLAY.md` (never written into `PLAN.md`). Execute steps within planned paths per `references/execution.md`, delegating per `SPAWN.md` and `ROSTER.md` when warranted; child prompts follow `references/execution.md` ("Child prompts"). Children never edit `PLAN.md`.
-2. Update `PLAN.md` after each step with status, evidence, blockers and next action. `step_by_step`: stop after each non-final step. `continuous`: run until complete or blocked. The last step proceeds directly to Step 4.
+2. Update `PLAN.md` after each step with status, evidence, blockers and next action. Cadence follows `{{GUARDRAILS_PATH}}` section 3: `step_by_step` stops after each non-final step; `continuous` runs until complete or blocked. A doubt stops only the affected step (`{{TOOLKIT_ROOT}}/skills/_shared/agents/QUESTIONS.md`). The last step proceeds directly to Step 4.
 
 ### Step 4 - Criterion tests and closeout
-After all development steps and before final validation and review, perform the single approved bank update when documentary impact is recorded. Never create or refresh the bank between development steps. On resume, use persisted progress to avoid repeating a completed update. A failed update blocks closeout. When the plan justifies no impact, skip the update. Consumer `docs/` is read-only; material changes outside approved paths require renewed approval.
+After all development steps and before final validation and review, perform the single approved bank update in mode `refresh` when documentary impact is recorded. Never create or refresh the bank between development steps. On resume, use persisted progress to avoid repeating a completed update. A failed update blocks closeout. When the plan justifies no impact, skip the update. Consumer `docs/` is read-only; material changes outside approved paths require renewed approval.
 1. After the last approved step, write or adjust the criterion tests and record the `criterion -> test` map in Progress (`references/execution.md`, "Criterion tests").
 2. Run the closeout in the order of `references/closeout.md`: criterion map, final validation (`adt-run-tests`), `adt-code-review` with the resolved plan path, review mode, focus, base and diff scope, rerun after review changes, security pass when needed, quality checks, and the AI-trace scan. Save findings in `CODE-REVIEW.md` next to the plan. Once that evidence is recorded, set `Stage ledger` to `implement=done`.
 
@@ -104,7 +104,7 @@ Every step you write, check or execute must be executable by a less capable agen
 - Each step lists exact files (`modify` or `create`), exact symbols (with `path:line` read in this session, or `create`), a code block for each contract it creates or changes, numbered edits, a validation command with its filter, and acceptance IDs.
 - Forbidden in approved steps: `a confirmar`, `TBD`, `se necessário`, `ajustar se`, `conforme adequado`, `decidir`, `escolher`, `etc.`, and a reference to another step's result without its excerpt.
 - Planner: before presenting, check each step with the three questions in that file (files exist or `create`; symbols read or `create`; no forbidden word). Fix each `no` once.
-- Implementer: before editing a step, check it with those three questions. If it fails, mark it BLOCKED with `plan defect: <what is missing>` and return to the planner. Do not guess. Business or architecture decisions go to the operator, once.
+- Implementer: before editing a step, check it with those three questions. If it fails, mark it BLOCKED with `plan defect: <what is missing>` and return to the planner. Do not guess. A business, architecture, scope or behavior doubt is never decided by the implementer: mark the step BLOCKED with the question, ask it per `{{TOOLKIT_ROOT}}/skills/_shared/agents/QUESTIONS.md`, and continue only steps that do not depend on it.
 
 ## Must not
 
@@ -125,7 +125,7 @@ Every step you write, check or execute must be executable by a less capable agen
 | Situation | Next |
 |-----------|------|
 | Implement done | Report the result; commit, push and PR only on the operator's specific request (`adt-commit`, `adt-push`, `adt-open-github-pr`) |
-| Blocked or failed | State the cause and the exact input or change that resolves it; no automatic retry of the same transition |
-| Open question (branch, cadence, review mode, scope change, approval, or a business or architecture decision missing inside an approved step) | Ask once and wait |
+| Blocked or failed | Report `<state>. Cause: <cause>. Needed: <action>.` with the exact input or change that resolves it; no automatic retry of the same transition |
+| Open question (branch, cadence, review mode, scope change, approval, or a business or architecture decision missing inside an approved step) | Ask once per `{{TOOLKIT_ROOT}}/skills/_shared/agents/QUESTIONS.md`; only the work that depends on the answer waits, and independent steps continue |
 
 Example, only when the operator asks for it: `adt-commit`. Paths in handoffs are portable: `features/NNN-slug/PLAN.md` (global: prefix `sdd/<repo-id>/`).
