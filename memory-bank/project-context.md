@@ -2,15 +2,21 @@ Language: English
 
 # Project context
 
-<!-- BEGIN GENERATED: inventory-summary -->
+## Index
+
+- Responde: product purpose, actors and boundaries of this repository.
+- Ler quando: before planning work that changes scope or adds an external actor.
+- Seções: Inventory summary, Purpose, Actors / users, Boundaries, Links, Notes.
+
+## Inventory summary
+
 | Field | Value |
 |-------|-------|
 | **Repo** | agent-dev-toolkit |
-| **Inventory at** | 2026-11-20T16:26:13.4871755Z |
-| **Status** | ready — sources indexed with hash and summary |
-| **Inventory hash** | `fb07cb6220b3a73b1db80888222f17cc0e77c9aeb49d4654afa0b176d4450bcc` |
-| **Primary stack signals** | 144 source(s); stack: markdown, powershell; 52 skills |
-<!-- END GENERATED: inventory-summary -->
+| **Inventory at** | 2026-12-22T18:12:50.7461283Z |
+| **Status** | not-ready — source_drift_pending: unchecked drift BLOCKING line in gaps.md; review and check off (see `.inventory/gaps.md`) |
+| **Inventory hash** | `9333f5f569a6826f601f97f0b0423ebcea48343676b9fbe57d70a2ea9b5201a6` |
+| **Primary stack signals** | 142 source(s); stack: markdown, powershell; 50 skills |
 
 ## Purpose
 
