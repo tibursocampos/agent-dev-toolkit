@@ -26,3 +26,37 @@ Start from a concrete question, such as what a consumer can read after an asynch
 A step identifies the observable outcome, preconditions and dependencies, paths and symbols to change or add, intended changes and limits, relevant error behavior, acceptance covered, and the check with expected evidence. Keep dependency and progress information in its canonical place. When a step creates or changes a contract (signature, JSON shape, request or response, error payload, command), copy the exact contract excerpt into that step. Refer by id only to contracts the step does not change. Leave only naming and formatting to established repository conventions; never leave behavior, contracts, data or security choices to them. Close choices that affect behavior, contracts, data, security, architecture or operational guarantees.
 
 In the existing review, follow one outcome from the original demand through the contract, step and expected evidence. Reconcile interfaces between stories or steps, particularly when a producer makes a different guarantee than its consumer assumes. Identify the missing decision and affected work. Check only the affected content after a material correction. Prefer an editorial suggestion for equivalent grammar or naming. This guidance adds no automated document check, extra approval or second review round.
+
+## Index block
+
+Every generated Markdown artifact starts its navigation with a block titled `## Index`. This covers memory-bank documents, the `gaps.md` model, PRD, Classic PLAN, Delivery PLAN, FEATURE and STORY. The rule has no size threshold, and the agent does not choose whether to add the block. JSON and JSONL files are excluded by format.
+
+- Place the block where the artifact template puts it: after the metadata table in PRD, PLAN, FEATURE and STORY; above `## Normative content` in the Delivery PLAN; after the `Language:` line in `project-context.md`.
+- The block only points. Each line names a section heading, a table, or a portable path. It never repeats status, progress, counts, percentages, or the state tokens `PENDING`, `IN_PROGRESS`, `COMPLETED`, `BLOCKED` and `SKIPPED`.
+- Every pointer matches a heading or label in the same document, or an existing portable path. Update the block in the same edit that renames or removes the pointed heading.
+- Existing plans are not rewritten only to add the block. Memory-bank documents receive it when `create` or `refresh` writes them.
+
+Memory-bank documents use this form:
+
+```markdown
+## Index
+
+- Responde: [question the document answers]
+- Ler quando: [task that needs this document]
+- Seções: [`##` headings that hold the answer, in document order]
+```
+
+SDD, Delivery, FEATURE and STORY artifacts use this form:
+
+```markdown
+## Index
+
+| Pergunta | Onde está |
+|----------|-----------|
+| Escopo vigente | [section heading] |
+| Decisões e contratos | [section heading or portable path] |
+| Etapas | [section heading or portable path] |
+| Progresso (onde está) | [section heading or portable path] |
+```
+
+A row whose content lives in another artifact points to that artifact by portable path. No row is left empty.

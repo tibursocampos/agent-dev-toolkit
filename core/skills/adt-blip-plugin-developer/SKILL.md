@@ -70,6 +70,8 @@ Follow `references/scaffold.md`.
 ### 2. Documentation flow
 Follow `references/documentation-flow.md`.
 
+Before final validation and review (or before the handoff when the skill has none), once per cycle, follow `{{TOOLKIT_ROOT}}/skills/_shared/developer-common/step-6-memory-bank-offer.md`.
+
 ### 3. Handoff
 Follow `references/handoff-impl.md`.
 

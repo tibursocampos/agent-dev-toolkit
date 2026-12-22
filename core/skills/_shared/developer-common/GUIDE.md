@@ -20,6 +20,7 @@ developer-common/
 ├── step-3-branching.md              # feature/<slug> or feat/<id>-<slug>
 ├── step-3.5-precommit-validation.md # Secrets, lint, build, quick tests
 ├── step-4-commits-pr.md             # Conventional commits; optional GitHub PR
+├── step-6-memory-bank-offer.md        # End-of-cycle memory-bank offer, once before step 7
 ├── step-7-checklist.md              # Pre-commit / pre-PR checklist
 └── templates/
     └── todo-list.md                 # High-level task template
@@ -73,6 +74,8 @@ Override only stack-specific commands (e.g. `dotnet test` vs `npm test`).
 
 SDD skills (`adt-sdd-spec`, `adt-sdd-plan`, `adt-sdd-develop`) embed parts of this flow inline; dev skills load step files on demand.
 
+Once per cycle, before Step 7 (or before the handoff when a skill has no Step 7), follow `{{TOOLKIT_ROOT}}/skills/_shared/developer-common/step-6-memory-bank-offer.md`. It offers one `refresh` of the memory bank when `bank_root` exists.
+
 ---
 
 ## Mapping to always-on rules
@@ -81,6 +84,7 @@ SDD skills (`adt-sdd-spec`, `adt-sdd-plan`, `adt-sdd-develop`) embed parts of th
 |------|----------------|
 | 3 | `{{TOOLKIT_ROOT}}/rules/branch-validation.mdc` |
 | 4 | `{{TOOLKIT_ROOT}}/rules/conventional-commits.mdc`, `adt-commit` skill |
+| 6 | `{{TOOLKIT_ROOT}}/skills/_shared/developer-common/step-6-memory-bank-offer.md`, `{{TOOLKIT_ROOT}}/skills/_shared/agents/QUESTIONS.md` |
 | SDD PLAN | `adt-sdd-develop` skill |
 
 Rules win over conflicting text in step files.

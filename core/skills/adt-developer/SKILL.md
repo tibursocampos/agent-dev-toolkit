@@ -65,6 +65,8 @@ For requests without a PLAN, apply ordinary stack routing (e.g. `pom.xml` / `bui
 ### 2. Fallback only
 If no stack match: follow `references/fallback-execution.md`.
 
+Before final validation and review (or before the handoff when the skill has none), once per cycle, follow `{{TOOLKIT_ROOT}}/skills/_shared/developer-common/step-6-memory-bank-offer.md`.
+
 ## Must not
 
 Enforce the full list in `references/must-not.md`. Critical: route before implement; no guideline dumps into children; no auto-commit.

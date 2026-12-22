@@ -8,7 +8,7 @@ Contract: `SKILL-REFERENCE-RETRIEVAL.md`. Selective retrieval: `SELECTIVE-RETRIE
 |---------|------|
 | Command playbook (step discovery) | `references/command.md` |
 | Template map | `references/template-map.md` |
-| Generated region markers | `references/generated-markers.md` |
+| Generated sections | `references/generated-markers.md` |
 | tech-stack.json fill | `references/tech-stack.md` |
 | Manual inventory fallback | `references/inventory-fallback.md` |
 | inventory → specialist synthesis | `references/inventory-specialist-synthesis.md` |

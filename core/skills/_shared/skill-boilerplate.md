@@ -6,8 +6,8 @@ Every skill loads this file before its first tool call. The skill body adds only
 
 1. Read `{{GUARDRAILS_PATH}}` (always mandatory).
 2. Session state: consult `_shared/sdd-artifacts/SESSION.md` only when the active consumer's contract explicitly uses session helpers. Classic SDD and Orchestrated Delivery do not use it as an execution prerequisite. Use `_shared/sdd-artifacts/INDEX.md` for conditional references.
-3. If the relevant gate is not approved: **STOP** and ask the user in the **user chat language** (`_shared/agents/LANGUAGE.md`); gate ids and answer rule: `_shared/agents/QUESTIONS.md`. Do **NOT** Write or run Shell.
-4. Classic `adt-sdd-develop`: follow the approved PLAN cadence. In `step_by_step`, stop after one completed step; in `continuous`, advance through eligible steps until completion or a real blocker. Before each next step, re-check PLAN approval, dependencies, scope, acceptance, and relevant evidence; SESSION flags and claims are not prerequisites. O3 remains serial, one PLAN step per child, with the parent reconciling the result before dispatching the next step.
+3. If the relevant gate is not approved: stop the work that depends on it and ask the user in the **user chat language** (`_shared/agents/LANGUAGE.md`); gate ids, answer rule and blocked report wording: `_shared/agents/QUESTIONS.md`. Do **NOT** Write or run Shell for that work; independent work may continue.
+4. Classic `adt-sdd-develop`: follow the approved PLAN cadence (owner: `{{GUARDRAILS_PATH}}` section 3). Before each next step, re-check PLAN approval, dependencies, scope, acceptance, and relevant evidence; SESSION flags and claims are not prerequisites. O3 remains serial, one PLAN step per child, with the parent reconciling the result before dispatching the next step.
 5. The skill body is **English**. User-facing prompts follow the **user chat language** (`_shared/agents/LANGUAGE.md`).
 
 ## Repository context for project work

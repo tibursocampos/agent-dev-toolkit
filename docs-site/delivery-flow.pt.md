@@ -38,6 +38,8 @@ A implementação e o fechamento seguem o escopo e as evidências de validação
 
 - Os fluxos são recomendações; Classic SDD não exige Orchestrated Delivery antes.
 - Somente uma decisão material sem resposta bloqueia o trabalho afetado. Trabalho independente pode continuar.
+- Uma dúvida material nunca é decidida pelo planejador ou pelo implementador: ela é perguntada uma vez, fica `pending` e para somente o trabalho que depende dela.
+- As skills de desenvolvimento oferecem um `refresh` opcional do memory bank ao fim do ciclo (`confirm` ou `skip`); a ADT Delivery registra a atualização própria planejada. Detalhes: [Usando skills](using-skills.pt.md#memory-bank).
 - Rascunhar e salvar documentos durante uma etapa autorizada de análise ou planejamento é preparação. A aprovação ocorre no plano completo antes da implementação.
 - Diagnósticos genéricos de documentos, títulos exatos, arquivos auxiliares opcionais e claims de progresso não criam gates de aprovação.
 - Uma correção exige somente as verificações cuja evidência ela invalida. Revisões de segurança, arquitetura e dados são solicitadas quando um risco concreto justificar, não como checklist universal por passo.

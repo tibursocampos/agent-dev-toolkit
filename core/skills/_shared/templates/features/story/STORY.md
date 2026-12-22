@@ -9,6 +9,15 @@
 
 `Tipo` identifies the kind of story. Keep it here when useful; no separate implementation status is needed because execution progress belongs in the PLAN.
 
+## Index
+
+| Pergunta | Onde está |
+|----------|-----------|
+| Escopo vigente | `## Objective`, `## Description`, `## Out of scope (OOS)` |
+| Decisões e contratos | `## Acceptance criteria`, `## Open decision (when material)` |
+| Etapas | PLAN da história em `## Related`, quando existir |
+| Progresso (onde está) | tabela `## Implementation progress` do PLAN da história, em `## Related`, quando existir |
+
 ## Related
 
 | Relação | Path portátil |

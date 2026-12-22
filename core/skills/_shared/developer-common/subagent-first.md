@@ -43,6 +43,7 @@ Classify task complexity
 2. Spawn the `developer-child` role from `ROSTER.md` and require its reduced `{ files[], testsSummary }` receipt as defined in `RECEIPT.md`; do not require `planPath` or `step` from this nested child. Missing, malformed, out-of-scope, or contradictory receipts cannot be treated as success; stop and report the mismatch to the operator.
 3. Point to role/skill paths; **do not** paste `_shared/*-guidelines/`, full SKILL bodies, or large policy dumps.
 4. Child prompts and agent receipts: **always en-US** (`LANGUAGE.md`). Pass **paths + excerpt** of user-language artifacts — no full PLAN/PRD dump.
+5. Children never ask the operator. A child that needs a business, architecture, scope or behavior decision stops its pass and reports it in its receipt, with the `needs-confirm.` token and the question, ids and scope (`{{TOOLKIT_ROOT}}/skills/_shared/agents/QUESTIONS.md`, Subagents).
 
 Cap: **≤ 2** children per task wave (`adt-*-developer`).
 

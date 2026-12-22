@@ -15,10 +15,10 @@ foreach ($entry in $entries) {
 Write-Output "Repository context contract: PASS ($($entries.Count) entry points)"
 $deliveryRequirements = @{
     'adt-delivery-refine/SKILL.md' = @('Identify documentary impact', 'docs/` as read-only')
-    'adt-delivery-plan/SKILL.md' = @('resolved `bank_root`', 'after all development steps', 'reason for no impact')
-    'adt-delivery-implement/SKILL.md' = @('Never create or refresh the bank between development steps', 'avoid repeating a completed update', 'failed update blocks closeout', 'Do not offer a redundant bank refresh')
+    'adt-delivery-plan/SKILL.md' = @('resolved `bank_root`', 'after all development steps', 'reason for no impact', 'one `refresh` update')
+    'adt-delivery-implement/SKILL.md' = @('Never create or refresh the bank between development steps', 'avoid repeating a completed update', 'failed update blocks closeout', 'Do not offer a redundant bank refresh', 'in mode `refresh`')
     '_shared/adt-delivery/STORAGE-FEATURE.md' = @('Do not fall back to local storage for a global root')
-    '_shared/adt-delivery/PLAN-TEMPLATE.md' = @('Documentary impact:', 'resolved bank_root', 'approved bank paths and validation', 'reason for no impact')
+    '_shared/adt-delivery/PLAN-TEMPLATE.md' = @('Documentary impact:', 'resolved bank_root', 'approved bank paths and validation', 'reason for no impact', 'mode `refresh`')
 }
 foreach ($path in $deliveryRequirements.Keys) {
     $content = Get-Content -Raw -LiteralPath (Join-Path $skills $path)

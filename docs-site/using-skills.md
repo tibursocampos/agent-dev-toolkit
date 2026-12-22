@@ -6,7 +6,7 @@ title: Using skills
 
 Invoke skills by **id** (kebab-case under `core/skills/`). The id is the same on every host. The prefix is host-specific (`/`, `$`, `use skill`, or the OpenCode `skill` tool). Compat on many hosts: `use skill <id>`, or natural language that matches the skill description.
 
-After any sync, invoke **`adt-help-skills`**. It reads the installed catalog (`CATALOG.md` and `OPERATOR.md`). There are **52** invocable skills. Folders under `core/skills/_shared/` are packs, not skills. The architect, database, security, repo-analyst, and shell-runner files under `core/agents/` are roster roles, not skill ids.
+After any sync, invoke **`adt-help-skills`**. It reads the installed catalog (`CATALOG.md` and `OPERATOR.md`). There are **50** invocable skills. Folders under `core/skills/_shared/` are packs, not skills. The architect, database, security, repo-analyst, and shell-runner files under `core/agents/` are roster roles, not skill ids.
 
 Host routing is adapter-specific: Copilot has `router=false`, so the `core/router/AGENTS.md` guidance is embedded in its generated `copilot-instructions.md`; this is not a separate skill id or live-host proof.
 
@@ -207,6 +207,18 @@ For a feature flow, closeout follows the approved PLAN's required validation and
 `adt-performance-profile` audits first, waits for a workflow choice, then proves the change with a micro-benchmark.
 
 `adt-framework-upgrade` modes: `audit`, `plan`, `migrate`, `validate`. Packs on disk: `angular`, `dotnet`. If the mode is omitted, the skill asks once. `migrate` needs **sim**. The skill id never includes a version number (`dotnet10-upgrade` and `framework-upgrade-vN` are forbidden). `targetVersion` must be greater than `currentVersion`.
+
+### Memory bank
+
+`adt-memory-bank` creates or refreshes `memory-bank/`: `README.md` (the router), `project-context.md`, `architecture.md`, `domain-knowledge.md`, `conventions.md`, `known-risks.md`, `tech-stack.json` and `.inventory/`. Modes: `create`, `refresh` and `refresh-light`. Only skills write the bank; people read it. `docs/` is a read-only source, never modified.
+
+What the bank guarantees:
+
+- Every document starts with a `## Index` block. The same block starts every generated Markdown artifact (PRD, PLAN, FEATURE, STORY). There is no size threshold, and the agent does not choose whether to add it.
+- Each material claim cites its `Fontes`, as `path (hash)` or `path (verified YYYY-MM-DD)`. Current code wins over the bank.
+- When the code contradicts a claim, the claim is updated and a `- [ ] Conflict:` line is logged in `.inventory/gaps.md`. Generated content is removed only when its source no longer exists.
+
+End of cycle: each development skill offers one memory-bank `refresh` after development and before final validation. Answer `confirm` to run it, or `skip` to write nothing. The offer is never `refresh-light`; it is asked once per cycle, and a subagent defers it to the parent. `adt-commit`, `adt-push`, `adt-open-github-pr` and `adt-code-review` never offer it. `adt-delivery-implement` keeps its own planned update instead of the offer.
 
 ### Platform skills
 

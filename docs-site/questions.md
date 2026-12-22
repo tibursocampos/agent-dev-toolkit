@@ -65,6 +65,8 @@ The agent uses only the row for its own host. A tool name in this table means th
 
 Only the main session asks you questions. Subagents never ask you directly. When a subagent needs an answer, it stops and reports the question in its receipt. The main session then asks you and waits.
 
+A doubt about business, architecture, scope or behavior is never decided by the planner or the implementer. It is asked once through the question component. The question stays `pending` until an answer is processed, and only the work that depends on it stops. Independent work continues. A subagent that cannot decide such a doubt stops and reports `needs-confirm.` in its receipt; the main session relays the question.
+
 ## Free-text questions
 
 Some questions are open on purpose. The intake questions in `adt-sdd-spec` are one example. They have no fixed set of ids, and your answer is recorded as text. The question still waits until you answer it.

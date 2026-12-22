@@ -4,10 +4,10 @@ Pacing controls when O3 stops between serial PLAN steps. It never changes the on
 
 | Pacing | Parent behavior |
 |---|---|
-| `step_by_step` | Dispatch the first eligible step, reconcile it into the PLAN, display the complete table, then stop and wait for authorization to continue. This is not a second approval of the PLAN. |
+| `step_by_step` | Dispatch the first eligible step, reconcile it into the PLAN, display the complete table, then stop and wait for authorization to continue. This is not a second approval of the PLAN. Cadence owner: `{{GUARDRAILS_PATH}}` section 3. |
 | `continuous` | After the initial approved scope and cadence are established, keep dispatching the next eligible step after each successful reconciliation. Stop on completion, a real blocker, or a material scope decision. |
 
-Reuse an explicit valid cadence already recorded for the approved work. Ask only when no choice exists. An unanswered material question blocks only the affected work; do not repeat a cadence or PLAN-approval question on resume.
+Reuse an explicit valid cadence already recorded for the approved work. Ask only when no choice exists. An unanswered material question blocks only the affected work (`{{TOOLKIT_ROOT}}/skills/_shared/agents/QUESTIONS.md`); do not repeat a cadence or PLAN-approval question on resume.
 
 ## Reconciliation before advancement
 

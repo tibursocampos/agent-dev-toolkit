@@ -1,12 +1,18 @@
 # Database schema
 
-<!-- BEGIN GENERATED: inventory-summary -->
+## Index
+
+- Responde: canonical DDL or data model, when the bank holds one.
+- Ler quando: before changing persistence or a migration.
+- Seções: Inventory summary, Canonical DDL / model, Notes.
+
+## Inventory summary
+
 _Schema hints from inventory / promote - refresh via `adt-memory-bank` or O1/O2 promote._
 
 | Signal | Path |
 |--------|------|
 {{SCHEMA_SIGNAL_ROWS}}
-<!-- END GENERATED: inventory-summary -->
 
 ## Canonical DDL / model
 

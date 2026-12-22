@@ -109,35 +109,32 @@ If `sources.json` missing but markdown files exist -> treat as **incomplete** (r
 
 Agents may write non-blocking notes as `- [ ] …`. Only `- [ ] BLOCKING: …` forces stale/incomplete until checked off or removed after human ack. Phase 2 files that are BLOCKING (Prior/cited already has DDL, OpenAPI, or a UI component map) must use this flag until the file is written/promoted.
 
-**Inventory merge (agent-enforced):** Do not regenerate generic unchecked stubs. Synthesis marks each owned gap line `<!-- bank-gap:generated -->`; on full refresh reconcile these marked lines against evidence and remove resolved lines, including any inventory-added `Preserved note (validity unverified): ` prefix. Preserve unmarked human notes and every line containing `BLOCKING:`. Light refresh must not infer resolution without evidence. Apply the same rules when the inventory script is absent.
+**Inventory merge (agent-enforced):** `.inventory/gaps.md` has four fixed sections: `## Blocking`, `## Conflicts`, `## Open gaps` and `## Notes`. A `- [ ] BLOCKING:` line goes to Blocking and is never removed or checked automatically: it is a human acknowledgement. A `- [ ] Conflict:` line goes to Conflicts (rule 10). Other unchecked gaps go to Open gaps. Plain explanatory text goes to Notes. Lines in Conflicts and Open gaps are reconciled by evidence, not by marker: a line is removed only when what it records no longer exists in the repository (rule 11). Light refresh must not infer resolution without evidence. Drop obsolete checked checklist stubs; do not regenerate generic unchecked stubs. Apply the same rules when the inventory script is absent.
 
 ---
 
 ## Explicit create / refresh rules
 
-1. **Confirm before write** (user chat language): show path + create|refresh|refresh-light; wait for **sim** / **ajustar** / **cancelar** (or session-equivalent). Healthy read-only path needs no confirm.
+1. **Confirm before write** (user chat language): show path + create|refresh|refresh-light; wait for **sim** / **ajustar** / **cancelar** (or session-equivalent). Healthy read-only path needs no confirm. The end-of-cycle offer (`developer-common/step-6-memory-bank-offer.md`, mode `refresh` only) is the confirmation for its own `refresh` call; direct calls keep this rule.
 2. **No application code** - never create/edit `*.cs`, `*.ts`, app sources, migrations, etc. Bank + `.inventory/` only.
 3. **No Spec Kit / uv / specify** - inventory is PowerShell (or agent Glob/Grep); no Python toolchain required on the consumer.
 4. **Secrets** - never write API keys, tokens, connection strings, passwords, PII. Use env var **names** or `***`.
-5. **Generated regions** - prefer markers so refresh replaces only machine sections:
-
-```markdown
-<!-- BEGIN GENERATED: inventory-summary -->
-…
-<!-- END GENERATED: inventory-summary -->
-```
-
-Human prose outside markers is preserved on refresh; report conflicts without overwriting it.
+5. **Section ownership** - ownership is by section heading, not by comments. The sections a template defines are owned by the skill. `refresh` rewrites them from current evidence, keeps each claim whose source still exists (rule 11), and keeps each existing overview, stack and layers statement unless current code contradicts it (rules 9 and 10). `refresh-light` updates only the `## Inventory summary` section of each document, `tech-stack.json` and `refresh-history.jsonl`. A section the template does not define is kept as written; a conflict with current code is reported under rule 10, not silently overwritten. Content in a bank document that does not fit the skill's pattern (an unlabeled note, a legacy checklist, text under an unknown heading, a section the template lacks) is incorporated as ordinary documentation: placed in the section and format the template defines for that kind of content, written in the bank language, with its `Fontes` when it is a claim. It is never tagged, prefixed or commented. If no template section fits, add a normal heading to the closest document and record it in the README `Documents` section.
 6. **Selective read** - orchestrator parents load only the bank files needed for the current decision; never dump the entire bank into the parent prompt. Normative rule: `SELECTIVE-RETRIEVAL.md`; smoke: `Assert-CoreContracts.ps1` (SelectiveRetrieval section).
 7. **Inventory → specialist synthesis** - after inventory, `adt-memory-bank` runs the signal→specialist flow in `skills/adt-memory-bank/references/inventory-specialist-synthesis.md`. Skip D: no tracker mutate, no external spec-tool constitution.
+8. **Sources per material claim.** Each material claim in `architecture.md`, `domain-knowledge.md`, `conventions.md` and `known-risks.md` cites its source in the `Fontes` column or line. Use `path (hash12)` when `path` is listed in `sources[]` of `.inventory/sources.json`; `hash12` is the first 12 characters of that entry's `hash`. Otherwise use `path (verified YYYY-MM-DD)` when the bank's recorded `Language:` is English, or `path (verificado em AAAA-MM-DD)` when it is pt-BR, with the UTC date of the run. Separate several sources with `; `. A decision's date is the date of its source (commit or document); use the run date when the source has none.
+9. **Admission of new synthesized content.** Add a flow, a pitfall or a decision only when it is costly to rediscover: it needs reading two or more files to reconstruct, or it is a trap that fails without an error message, or it records a reason that no single source states. Existing overview, stack and layers content stays as written.
+10. **Conflicts.** When current code contradicts a bank claim, current code wins: update the claim and add `- [ ] Conflict: <old claim> vs <evidence path> (dated as in rule 8)` under `## Conflicts` in `.inventory/gaps.md`. Never update a claim without that line.
+11. **Non-pruning.** An item (generated claim, gap line, flow, decision or risk) leaves the bank only when what it protects no longer exists in the repository. A later inventory that omits it, or a refresh that does not find it, is not a reason to remove it.
+12. **Writing for agents.** State each claim so it can be verified: name the file path and symbol, or give the exact command in backticks. Do not copy code from the repository into the bank; link the canonical file path instead.
 
 ### Modes (`adt-memory-bank`)
 
 | Mode | When | Action |
 |------|------|--------|
-| `create` | Bank missing / incomplete scaffold | Templates + inventory + **specialist synthesis** + fill GENERATED |
-| `refresh` | Stale / user asked full refresh | Inventory + source-backed review of each applicable bank document + synthesis; update GENERATED and `tech-stack.json`; preserve human prose and report conflicts |
-| `refresh-light` | Explicitly requested light refresh | Inventory + update GENERATED + `tech-stack.json` only; thin stack synthesis; no full prose rewrite; append `refresh-history.jsonl` with `action: refresh-light` |
+| `create` | Bank missing / incomplete scaffold | Templates + inventory + **specialist synthesis** + fill the template-owned sections |
+| `refresh` | Stale / user asked full refresh | Inventory + source-backed review of each applicable bank document + synthesis; rewrite the template-owned sections from evidence and update `tech-stack.json`; keep human content and report conflicts |
+| `refresh-light` | Explicitly requested light refresh | Inventory + update the `## Inventory summary` sections + `tech-stack.json` only; thin stack synthesis; no full prose rewrite; append `refresh-history.jsonl` with `action: refresh-light` |
 
 ---
 
@@ -178,13 +175,13 @@ After O3 has changed application code (at least one develop child succeeded with
 ```
 1. Resolve bank_root (same as Step 0)
 2. Confirm (user chat language) refresh-light at bank_root
-3. Run adt-memory-bank mode refresh-light (inventory + GENERATED + tech-stack.json)
+3. Run adt-memory-bank mode refresh-light (inventory + `## Inventory summary` sections + tech-stack.json)
 4. Record CONTINUITY Memory-bank status refreshed (or note skipped if cancelar)
 ```
 
 | Phase | Step N? |
 |-------|---------|
-| **O3** (`adt-orchestrate-implement`) | No automatic refresh; use only when explicitly requested |
+| **O3** (`adt-orchestrate-implement`) | No automatic refresh. The parent makes one end-of-cycle `refresh` offer (`developer-common/step-6-memory-bank-offer.md`); never `refresh-light` in that offer |
 | **O1** | After ARCH **sim**: **point-promote** / update `memory-bank/architecture.md` so it is not left draft / `needs-confirm`. Optional point-promote of domain/risk facts. **Not** a full inventory refresh. |
 | **O2** | **No** full inventory refresh (O2 does not change app code). If style changed or ARCH was approved this feature, do **not** exit with status `fresh` — set `refreshed` (point-promote `architecture.md` if not already). |
 

@@ -1,12 +1,18 @@
 # Component catalog
 
-<!-- BEGIN GENERATED: inventory-summary -->
+## Index
+
+- Responde: canonical UI component map, when the bank holds one.
+- Ler quando: before creating or changing a UI component.
+- Seções: Inventory summary, Canonical UI component map, Notes.
+
+## Inventory summary
+
 _UI kit / design-system hints from inventory / promote - refresh via `adt-memory-bank` or O1/O2 promote._
 
 | Signal | Path |
 |--------|------|
 {{UI_SIGNAL_ROWS}}
-<!-- END GENERATED: inventory-summary -->
 
 ## Canonical UI component map
 

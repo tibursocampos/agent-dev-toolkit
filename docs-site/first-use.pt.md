@@ -10,7 +10,7 @@ Abra o repositório da aplicação no agente depois de [Começar](get-started.md
 /adt-help-skills
 ```
 
-`adt-help-skills` lê `CATALOG.md` e `OPERATOR.md`. Ela não inventa ids. Há **52** skills. Pastas em `core/skills/_shared/` são packs, não skills. Arquivos de roster em `core/agents/` não são ids de skill.
+`adt-help-skills` lê `CATALOG.md` e `OPERATOR.md`. Ela não inventa ids. Há **50** skills. Pastas em `core/skills/_shared/` são packs, não skills. Arquivos de roster em `core/agents/` não são ids de skill.
 
 O id é o mesmo em todo host. Cursor e Claude usam o prefixo `/`. Codex e ZCode usam `$`. OpenCode chama a ferramenta `skill`. Os exemplos abaixo usam `/`.
 
@@ -83,4 +83,4 @@ Para uma iniciativa, você pode criar um EPIC e depois iniciar O1 para uma featu
 | `adt-help-skills` | O catálogo instalado, `CATALOG.md` e `OPERATOR.md` | `/adt-help-skills` |
 | `adt-settings` | Consulta ou salva o modelo e o esforço gerais dos subagentes, ou volta a herdar | `/adt-settings` |
 
-São 16 skills de entrega, 15 de implementação e 21 de revisão/plataforma/git: 52 no total. Para uma feature, siga para [Entrega orquestrada](orchestrated-delivery.md).
+São 16 skills de entrega, 15 de implementação e 19 de revisão/plataforma/git: 50 no total. Para uma feature, siga para [Entrega orquestrada](orchestrated-delivery.md).

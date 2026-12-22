@@ -4,6 +4,13 @@
 
 ---
 
+## 7.0. End-of-cycle memory-bank offer
+
+- [ ] Offer made once per `step-6-memory-bank-offer.md`, or not applicable (no `bank_root`, child run, ADT Delivery)
+- [ ] Answer recorded in the report: `confirm` with the refresh result, or `skip`
+
+---
+
 ## 7.1. Preparation (steps 0-0.5)
 
 - [ ] `AGENTS.md` / `README.md` reviewed when present

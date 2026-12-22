@@ -4,13 +4,13 @@
 - Goal, scope and exclusions. Write new criteria in Given / When / Then and refer to them by useful IDs (see `adt-delivery-refine/references/clarify.md`). Accept equivalent existing criteria.
 - Decisions and open questions; affected files or bounded path patterns.
 - Dependencies; ordered steps and any safe parallelism; validations; risks; progress and evidence.
-- Shape: `{{TOOLKIT_ROOT}}/skills/_shared/adt-delivery/PLAN-TEMPLATE.md`. Optional US groupings share the same plan, including when there are two US.
+- Shape: `{{TOOLKIT_ROOT}}/skills/_shared/adt-delivery/PLAN-TEMPLATE.md`. Optional US groupings share the same plan, including when there are two US. The `Index` block above `## Normative content` follows `{{TOOLKIT_ROOT}}/skills/_shared/sdd-artifacts/AUTHORING-CONTENT.md`, section "Index block".
 - Keep normative content (requirements, scope, decisions, paths, steps, intended validations) apart from operational status (approval, choices, progress, evidence, actual results).
 - Follow `{{TOOLKIT_ROOT}}/skills/_shared/sdd-artifacts/AUTHORING-CONTENT.md` for relevant technical contracts and evidence. Record unverified assumptions as `GAP`, with affected work and the source of any established decision.
 
 ## Steps
 - Order steps by dependency. For each, specify outcome, dependencies, preconditions, paths and symbols, intended changes and limits, error behavior when relevant, acceptance, the planned check and expected evidence. Link to each settled contract or decision it applies.
-- Every file, symbol, constant and signature a step names is opened in this session and cited as `path:line`, or marked `criar no passo <id>`. A report or summary from an earlier session is not a source.
+- Every file, symbol, constant and signature a step names is opened in this session and cited as `path:line`, or marked `create`. A report or summary from an earlier session is not a source.
 - A step that creates or changes a contract includes the exact excerpt in a code block. Keep each step to one reviewable result and one decision.
 - Each step names the bounded paths it owns and the guideline files it follows (from the plan's `Guidelines:` line): structure and naming from `structure-and-quality.md` and the stack file, layering from the architecture file, test shape from the stack test file.
 - Parallelism only for independent steps with clear file ownership.

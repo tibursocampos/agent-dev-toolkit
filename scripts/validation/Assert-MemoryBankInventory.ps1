@@ -1,6 +1,11 @@
 #Requires -Version 5.1
 # Tests:
 #   Should_Pass_When_InventoryCreatedReady
+#   Should_ReconcileLegacyGapsWithoutInventingPendingItems
+#   Should_WriteIndexBlock_When_GapsRegenerated
+#   Should_PreserveDocsAndIndexOnce_When_GlobalInventoryRepeated
+#   Should_ReportTruncation_When_SourceLimitExceeded
+#   Should_ReportExcludedReparsePoint
 #   Should_MarkNotReady_When_NoSources
 #   Should_MarkNotReady_When_PathEscapeSeeded
 #   Should_RedactSummary_When_SecretNamedSource
@@ -23,6 +28,21 @@ $utf8 = New-Object System.Text.UTF8Encoding $false
 
 function Write-Pass { param([string] $Name) Write-Host ("{0}: PASS" -f $Name) }
 function Write-Fail { param([string] $Name, [string] $Reason) Write-Error ("{0}: FAIL - {1}" -f $Name, $Reason); exit 1 }
+
+function Get-GapsSectionLines {
+    param([string] $Text, [string] $Heading)
+
+    $found = [System.Collections.Generic.List[string]]::new()
+    $inside = $false
+    foreach ($line in @($Text -split '\r?\n')) {
+        if ($line -match '^## ') {
+            $inside = ($line -eq ('## ' + $Heading))
+            continue
+        }
+        if ($inside) { [void]$found.Add($line) }
+    }
+    return @($found)
+}
 
 function Invoke-Inventory {
     param([string] $Repo, [string] $Bank, [string] $Action = 'inventory')
@@ -63,18 +83,32 @@ try {
     $gapPath = Join-Path $b '.inventory/gaps.md'
     @'
 # Inventory gaps
+Preserved note (validity unverified): Legacy migrated note
 - [x] project-context filled from evidence
 - [ ] api-contracts (OpenAPI/Swagger detected: no)
 - [ ] BLOCKING: investigate a real issue
+- [ ] Source conflict between docs and code
+- [ ] Conflict: README and AGENTS disagree on release flow <!-- bank-gap:generated -->
 Real human note
-- [ ] Source conflict <!-- bank-gap:generated -->
 '@ | Set-Content -LiteralPath $gapPath -Encoding UTF8
     $res = Invoke-Inventory $r $b 'refresh'
-    $gapText = Get-Content -LiteralPath $gapPath -Raw
-    if ($gapText -notmatch 'Preserved note \(validity unverified\): - \[x\] project-context filled from evidence' -or $gapText -match 'api-contracts \(OpenAPI/Swagger detected' -or $gapText -notmatch 'BLOCKING: investigate a real issue' -or $gapText -notmatch 'Real human note') { Write-Fail $n 'legacy stubs or preserved content incorrect' }
     $res = Invoke-Inventory $r $b 'refresh'
     $gapText = Get-Content -LiteralPath $gapPath -Raw
-    if (@([regex]::Matches($gapText, 'project-context filled from evidence')).Count -ne 1 -or $gapText -notmatch 'Preserved note \(validity unverified\): - \[x\] project-context filled from evidence' -or $gapText -match 'api-contracts \(OpenAPI/Swagger detected' -or $gapText -notmatch 'BLOCKING: investigate a real issue' -or $gapText -notmatch 'Source conflict <!-- bank-gap:generated -->' -or $gapText -notmatch 'Real human note') { Write-Fail $n 'repeated refresh changed gap ownership or state' }
+    $blockingLines = @(Get-GapsSectionLines -Text $gapText -Heading 'Blocking')
+    $conflictLines = @(Get-GapsSectionLines -Text $gapText -Heading 'Conflicts')
+    $openLines = @(Get-GapsSectionLines -Text $gapText -Heading 'Open gaps')
+    $noteLines = @(Get-GapsSectionLines -Text $gapText -Heading 'Notes')
+    if ($gapText -match 'Preserved note' -or $gapText -match '<!--') { Write-Fail $n 'legacy prefix or comment marker written' }
+    if ($gapText -match 'project-context filled from evidence' -or $gapText -match 'api-contracts \(OpenAPI/Swagger detected') { Write-Fail $n 'obsolete checked stub or generated stub kept' }
+    if (@($blockingLines | Where-Object { $_ -eq '- [ ] BLOCKING: investigate a real issue' }).Count -ne 1) { Write-Fail $n 'BLOCKING line not kept once under Blocking' }
+    if (@($conflictLines | Where-Object { $_ -eq '- [ ] Conflict: README and AGENTS disagree on release flow' }).Count -ne 1) { Write-Fail $n 'Conflict line missing, duplicated or still commented under Conflicts' }
+    if (@($openLines | Where-Object { $_ -eq '- [ ] Source conflict between docs and code' }).Count -ne 1) { Write-Fail $n 'open gap not kept once under Open gaps' }
+    if (@($noteLines | Where-Object { $_ -eq 'Real human note' }).Count -ne 1) { Write-Fail $n 'plain note not kept once under Notes' }
+    if (@($noteLines | Where-Object { $_ -eq 'Legacy migrated note' }).Count -ne 1) { Write-Fail $n 'legacy prefixed note not migrated once under Notes' }
+    Write-Pass $n
+
+    $n = 'Should_WriteIndexBlock_When_GapsRegenerated'
+    if ((Get-Content -LiteralPath $gapPath -Raw) -notmatch '(?m)^## Index\s*$') { Write-Fail $n 'gaps.md has no Index block' }
     Write-Pass $n
 
     # Documentation discovery, repeated runs, and portable global bank.

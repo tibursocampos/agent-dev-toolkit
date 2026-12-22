@@ -10,7 +10,9 @@ Other files point here. Gate wording and blocking rules are not restated elsewhe
 
 1. If the host offers a question component (see the host mechanism table) **and** the selected answer is returned to the agent in an observable form, use the component and wait.
 2. If the component cannot open, disappears, expires, or stops delivering observable answers, keep the same question pending and present it in text in the conversation language with numbered options when applicable.
-3. Keep the affected work paused. Independent work may continue within the active workflow. The question stays `open_question` until its state is `answered` (see States). Silence, a timeout, or the end of the turn is never an answer.
+3. Keep the affected work paused. Independent work may continue within the active workflow. The question stays `pending` until its state is `answered` (see States). Silence, a timeout, or the end of the turn is never an answer.
+4. A material doubt about business, architecture, scope, or behavior that the work depends on goes through this contract. The agent never decides it alone. Work that does not depend on the doubt continues.
+5. Every blocked report uses one wording: `<state>. Cause: <cause>. Needed: <action>.` Example: `Step S3 BLOCKED; S4 continues. Cause: refund window not in the PLAN. Needed: operator states the window.`
 
 A host **offers** a question component when the host mechanism table names a tool for it, or the row is explicitly `operator-confirmed component`, and the selected answer is returned to the agent. No other signal counts as an offer.
 
@@ -107,7 +109,7 @@ Gates are never compressed. The protected text is the gate text in the user's la
 
 ## Subagents
 
-Children never ask the operator. Only the parent asks. This is a toolkit rule, not a host guarantee: on `claude`, the question tool is not available inside subagents (https://code.claude.com/docs/en/sub-agents), and the rule holds on every host. A child that needs an answer stops its pass and reports the need in its receipt (`RECEIPT.md`): the `needs-confirm.` token, plus the question, its ids, and its scope. The child writes the receipt in en-US. The parent renders the question in the user's language and asks it, then blocks as above.
+Children never ask the operator. Only the parent asks. This is a toolkit rule, not a host guarantee: on `claude`, the question tool is not available inside subagents (https://code.claude.com/docs/en/sub-agents), and the rule holds on every host. A child that needs an answer stops its pass and reports the need in its receipt (`RECEIPT.md`). A text pass (specialist or `developer-child`) emits the `needs-confirm.` token with the question, its ids, and its scope. An O3 `adt-sdd-develop` relay returns `status: blocked` and puts the question in `blockedReason`, in the wording of item 5 above. The child writes the receipt in en-US. The parent renders the question in the user's language and asks it, then blocks as above.
 
 ## Cross-refs (lazy-load)
 

@@ -2,8 +2,9 @@
 
 Applies to the single feature `PLAN.md` used by `adt-delivery-flow`, `adt-delivery-plan` and `adt-delivery-implement`.
 
-## Two parts of PLAN.md
+## Index and parts of PLAN.md
 
+- `## Index` (above `## Normative content`) = navigation only: where scope, decisions, steps and progress are. It repeats no status. Rule: `{{TOOLKIT_ROOT}}/skills/_shared/sdd-artifacts/AUTHORING-CONTENT.md`, section "Index block".
 - `## Normative content` = what was approved: goal and scope, exclusions, evidence, decisions, acceptance criteria, affected paths, steps, intended validation.
 - `## Operational record` = status: approval note, run choices, progress, evidence of results, closeout.
 
