@@ -8,7 +8,7 @@ Other files point here. Gate wording and blocking rules are not restated elsewhe
 
 ## Order rule
 
-1. If the host offers a question component (see the host mechanism table) **and** the selected answer is returned to the agent in an observable form, use the component and wait.
+1. If the host offers a question component (see the host mechanism table) **and** the selected answer is returned to the agent in an observable form, use the component and wait. For an asynchronous component, follow section "Asynchronous question components" below.
 2. If the component cannot open, disappears, expires, or stops delivering observable answers, keep the same question pending and present it in text in the conversation language with numbered options when applicable.
 3. Keep the affected work paused. Independent work may continue within the active workflow. The question stays `pending` until its state is `answered` (see States). Silence, a timeout, or the end of the turn is never an answer.
 4. A material doubt about business, architecture, scope, or behavior that the work depends on goes through this contract. The agent never decides it alone. Work that does not depend on the doubt continues.
@@ -26,7 +26,7 @@ A host **offers** a question component when the host mechanism table names a too
 | `hermes` | `ask_user` | `adapters/_shared/GuardCommon.ps1` `$readOnlyTools` entry `hermes`; `adapters/hermes/assets/plugins/agent-dev-toolkit-guard/__init__.py` (`ask_user` in the read-only tool list); operator also confirms a usable component for US03. |
 | `cursor` | `cursor/ask_question` | Named by the official ACP reference and operator confirms a usable component for US03. Use it only when its selected answer reaches the agent; otherwise fall back to numbered text. |
 | `antigravity` | `none` | No verified question component. |
-| `codex` | `request_user_input_async` | Current Codex surface exposes this question component; the operator selected an option and the answer reached the agent during US03 execution. |
+| `codex` | `request_user_input_async` | Current Codex surface exposes this question component. The call returns immediately and the answer arrives only later; see section "Asynchronous question components" below. The operator selected an option and the answer reached the agent during US03 execution. |
 | `copilot` | `operator-confirmed component` | Operator confirms the component is usable for US03 and its answer reaches the agent; this repository does not record the mechanism name. Do not invent a tool name. |
 | `opencode` | `none` | Documented as the `question` permission, which asks the user during execution (https://opencode.ai/docs/permissions/). Blocking behaviour and subagent behaviour not verified: ask in text until a live run shows the answer reaching the agent. |
 | `openhands` | `none` | No verified question component. |
@@ -38,6 +38,14 @@ Rules for this table:
 - For US03, the operator confirms usable components on Codex, Claude, Cursor, Hermes, and Copilot. This does not extend to other hosts. For any other host or any component whose answer is not observable, keep the numbered-text fallback.
 - Use only the row for the current host. Never invoke another host's tool.
 - A name in the evidence column shows that the toolkit knows the tool name. It does not prove that the answer returns to the agent. Treat the mechanism as usable only after a live run shows the selected answer reaching the agent, and record that run in the adapter evidence (`adapters/README.md`).
+
+## Asynchronous question components
+
+- A component is asynchronous when its call returns before the operator answers. Codex `request_user_input_async` is one. An `accepted` or similar return is not an answer. The question stays `pending`.
+- After asking, do not send a final message and do not end the turn. Independent work may continue. When none is left, wait with the host wait tool (codex: `clock.sleep`, about 60 seconds) and check whether the answer arrived.
+- If no answer arrived after the wait, present the same question once as numbered text in the conversation language. That message may end the turn; the question stays `pending`. Do not open the component again for the same unchanged question.
+- If the host has no wait tool available in the session, do not use the asynchronous component. Ask in numbered text.
+- The toolkit cannot control whether a host UI keeps the component visible.
 
 ## Decision: no capability flag in this phase
 

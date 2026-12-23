@@ -1009,6 +1009,12 @@ foreach ($hostId in @('antigravity', 'opencode', 'openhands')) {
         Write-Fail -TestName $questionMechanismName -Reason ('unverified host must retain numbered-text fallback: {0}' -f $hostId)
     }
 }
+if ($questionContractText -notmatch '(?m)^## Asynchronous question components\r?$') {
+    Write-Fail -TestName $questionMechanismName -Reason 'missing asynchronous question component section'
+}
+if ($questionContractText -notmatch 'do not end the turn') {
+    Write-Fail -TestName $questionMechanismName -Reason 'missing do-not-end-the-turn rule for asynchronous question components'
+}
 Write-Pass -TestName $questionMechanismName
 
 # --- US03 S2 effort-filter cases ---
