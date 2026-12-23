@@ -47,20 +47,15 @@ git checkout -b feat/<id>
 
 | Skill | Must confirm before |
 |-------|---------------------|
-| `/adt-commit` | **Living artifacts** when present (see below), then commit message text (never auto-commit) |
+| `/adt-commit` | Commit message text (never auto-commit); no memory-bank or docs question |
 | `/adt-push` | Guardrails/session re-check when missing; then push |
 | `/adt-open-github-pr` | Mode (feature vs release if omitted), full title/body, **and** whether to enable auto-merge (ask every time; do not infer from “fluxo completo”) |
 
-### Living artifacts ask (`/adt-commit`)
+### Living artifacts (`/adt-commit`)
 
-**Before** `git add` / drafting the message, when these exist in the consumer workspace:
+`/adt-commit` asks nothing about `memory-bank/` or project documentation, even when they exist. The end-of-cycle memory-bank offer (`refresh`, `confirm` / `skip`) belongs to the development skills; see `core/skills/_shared/developer-common/step-6-memory-bank-offer.md`. `adt-delivery-implement` runs its planned bank update instead.
 
-| When present | Ask in the conversation language and wait | On `confirm` |
-|--------------|----------------------|------------|
-| `memory-bank/` (or bank root via `STORAGE.md`) | Update memory-bank (`refresh-light`)? (`confirm` / `skip`) | `/adt-memory-bank` `refresh-light` |
-| Project documentation | Include approved memory-bank updates in the delivery plan. | Apply once after development and before final validation. |
-
-Silence is **not** `skip`. If the user already answered in the same turn (e.g. from `adt-sdd-develop` / O3 / adt-code-review handoff), do not re-ask. Contract: `core/skills/adt-commit/SKILL.md` § Living artifacts.
+Contract: `core/skills/adt-commit/SKILL.md`.
 
 A `confirm` answer (or explicit approve) is required for mutating Git and for PR create. Skills ignore Caveman compression for commit/PR prose.
 
@@ -132,7 +127,7 @@ Never put tokens, org-only credentials, or private URLs in commit messages, PR b
 
 | After | Next |
 |-------|------|
-| `/adt-code-review` (Changes required / after fixes) | Recommended loop (ask each for `confirm`/`skip`): fix → re-review → bank refresh-light → docs update → then `/adt-commit` — see `adt-code-review` § Recommended post-review loop |
+| `/adt-code-review` (Changes required / after fixes) | Recommended loop (ask each for `confirm`/`skip`): fix → re-review → bank refresh offer → docs update → then `/adt-commit` — see `adt-code-review` § Recommended post-review loop |
 | `/adt-commit` | `/adt-code-review` (optional), `/adt-push`, or `/adt-open-github-pr` when user asks for a PR |
 | `/adt-push` | `/adt-open-github-pr` or `/adt-code-review` |
 | Branch not pushed before PR | `/adt-push` → `/adt-open-github-pr` |

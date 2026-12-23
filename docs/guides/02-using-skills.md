@@ -49,7 +49,7 @@ Skills sync to `~/.cursor/skills/<id>/SKILL.md`.
 | With args | `/adt-sdd-plan - path/to/PRD.md` |
 | Stack router | `/adt-developer` |
 | Catalog | `/adt-help-skills` |
-| Orchestrated Delivery Step 0 | `/adt-memory-bank` |
+| Memory bank (`create`, `refresh`, `refresh-light`) | `/adt-memory-bank - refresh` |
 
 Also: Customize → Skills (picker / auto). Rules land as `~/.cursor/rules/*.mdc`. Router: `~/.cursor/AGENTS.md`. If hooks were published, complete Cursor’s hooks trust UI once (outside CI).
 

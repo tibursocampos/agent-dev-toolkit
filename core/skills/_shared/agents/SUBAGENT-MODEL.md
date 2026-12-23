@@ -1,6 +1,6 @@
 # Subagent model policy (Orchestrated Delivery)
 
-Contract for **LLM model** on native subagent spawns (`Agent` calls) from `adt-orchestrate-analyze`, `adt-orchestrate-prepare`, `adt-orchestrate-implement`, and other parent spawns under `SPAWN.md`. Orthogonal to **when** to spawn (`ROSTER.md`), **native vs fallback** (`SPAWN.md` + `orchestrator-session` policy), and to Memory Bank Gate policy `auto` (bank health — not a host auto model).
+Contract for **LLM model** on native subagent spawns (`Agent` calls) from `adt-orchestrate-analyze`, `adt-orchestrate-prepare`, `adt-orchestrate-implement`, and other parent spawns under `SPAWN.md`. Orthogonal to **when** to spawn (`ROSTER.md`), **native vs fallback** (`SPAWN.md` + `orchestrator-session` policy), and to the memory-bank rules (offer, healthy and stale bank), which are bank policy and not a host auto model.
 
 Install path after sync: `{{TOOLKIT_ROOT}}/skills/_shared/agents/SUBAGENT-MODEL.md`
 
@@ -110,5 +110,5 @@ Toolkit enforces Axis B/C in **skills**, **publish honesty**, and **CI**. If the
 - Send a pair without proven support, or send `effort=unverified`
 - Write model identifiers, aliases, or effort values in this file (they come from `SUBAGENT-OPTIONS.md`)
 - Rely on hooks to enforce model choice (hooks never select models)
-- Confuse Memory Bank policy `auto` with a host auto model
+- Confuse a memory-bank rule (offer, healthy or stale bank) with a host auto model
 - Overclaim that CI/skills prevent host-UI model rewrite after spawn

@@ -21,7 +21,7 @@ For multi-story, brownfield, or unclear work, use [Orchestrated Delivery](orches
 | Skill | What it does | Example |
 |-------|----------------|---------|
 | `adt-epic-planner` | Optional discovery and decomposition for a multi-feature initiative; writes a navigable `EPIC.md` | `/adt-epic-planner` |
-| `adt-memory-bank` | Create or refresh `memory-bank/`. Stops when the bank is written | `/adt-memory-bank` |
+| `adt-memory-bank` | Create, refresh or refresh-light `memory-bank/`. Reports `complete`, `partial` or `blocked` from the coverage gate | `/adt-memory-bank` |
 | `adt-orchestrate-analyze` | Classify, ask, set `needs_*`, staff specialists, approve the backlog | `/adt-orchestrate-analyze` |
 | `adt-orchestrate-prepare` | Story files, then one PRD and one PLAN per approved story | `/adt-orchestrate-prepare - features/NNN-slug/` |
 | `adt-orchestrate-implement` | One `adt-sdd-develop` child per PLAN step, then review, tests, and security | `/adt-orchestrate-implement - features/NNN-slug/` |

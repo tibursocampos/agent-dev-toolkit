@@ -45,6 +45,7 @@ Example, pt-BR (example only): `Atualizar o memory-bank em '{bank_root}' com o m
 Fixed list shown in the question:
 
 - `<bank_root>/.inventory/sources.json`
+- `<bank_root>/.inventory/{modules,changes,run,coverage,baseline}.json` (those that exist)
 - `<bank_root>/.inventory/gaps.md`
 - `<bank_root>/.inventory/refresh-history.jsonl`
 - `<bank_root>/tech-stack.json`
@@ -60,9 +61,16 @@ Fixed list shown in the question:
 
 Any other reply, silence, or end of turn keeps the question pending (`QUESTIONS.md`). Write nothing while it is pending.
 
-## 6.6. Failure
+## 6.6. Failure and partial results
 
-If the refresh fails or returns `not-ready`, report `bank update: failed` with the cause and `status_reason`. Continue to step 7 and the final validation. Never report the failure as success. The failure does not undo development work.
+The refresh ends with the coverage gate verdict (`_shared/sdd-artifacts/MEMORY-BANK.md`; `adt-memory-bank` `references/coverage-gate.md`). Report it as follows, then continue to step 7 and the final validation:
+
+- `complete`: report `bank update: complete`.
+- `partial`: report `bank update: partial`, the gate lines that remain, and that the baseline did not advance.
+- `blocked`: report `bank update: blocked`, the gate line that blocks it, and `status_reason`.
+- The refresh fails before the gate: report `bank update: failed` with the cause and `status_reason`.
+
+Never report `partial`, `blocked`, or `failed` as success. The result does not undo development work.
 
 ## 6.7. Limits
 

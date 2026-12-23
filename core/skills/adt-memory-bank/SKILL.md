@@ -1,13 +1,13 @@
 ---
 name: adt-memory-bank
-description: Create or refresh workspace memory-bank/ (MVP contract + read-only inventory). Path follows STORAGE manifest. No app code; no uv/specify. Use when invoking /adt-memory-bank or Orchestrated Delivery Step 0 / Step N needs create/refresh/refresh-light.
+description: Create, refresh or refresh-light the workspace memory-bank/ with a coverage gate; init is an alias of create. Path follows STORAGE manifest. No app code; no uv/specify. Use when invoking /adt-memory-bank or when the operator asks to init, refresh or update the memory bank.
 ---
 
 ## STOP - Read before ANY tool call
 
 Read `_shared/skill-boilerplate.md` first. It holds the guardrails read, the session gate rule, the user `sim` rule, the one-step rule, the gate check, and the user chat language rule. The steps below are skill-specific only.
 
-1. After create **or** refresh / refresh-light completes: **STOP** - handoff only (do not start O1/O2/O3 in this skill)
+1. When a run ends, the report states the verdict (`complete`, `partial` or `blocked`): **STOP** - handoff only (do not start O1/O2/O3 in this skill)
 ---
 
 # Skill: adt-memory-bank
@@ -17,9 +17,9 @@ Credits: memory-bank ideas inspired in part by [github/spec-kit](https://github.
 ## Trigger
 **Negative signal:** applies as defined in `_shared/skill-boilerplate.md`; the skill-specific signals are listed below.
 
-Invoke when the user asks for: `/adt-memory-bank`, `init memory bank`, `refresh memory bank`, or when Orchestrated Delivery Step 0 / Step N (`MEMORY-BANK.md`) requires create/refresh/refresh-light.
+Invoke when the user asks for: `/adt-memory-bank`, `init memory bank`, `refresh memory bank`, `refresh-light memory bank`, accepts the end-of-cycle offer (`offer_confirmed=true`), or `adt-delivery-implement` Step 4 passes `plan_approved=true` with mode `refresh`. Classic SDD and Orchestrated Delivery never start a bank run on their own.
 
-Optional args: `create` (default if missing), `refresh`, `refresh-light`, path to consumer repo, and the offer-only parameters `offer_confirmed=true`, `bank_root=<path>`, `language=<label>` (see Process 4).
+Optional args: mode `create` (`init` is an alias), `refresh` or `refresh-light`; path to consumer repo; `plan_approved=true` (mode `refresh` only); `offer_confirmed=true` (end-of-cycle offer only); `bank_root=<path>` and `language=<label>` (see Process 4). Without a mode, Process 2 proposes one.
 
 ## Outcome
 
@@ -27,7 +27,7 @@ Under the resolved **`bank_root`** (`STORAGE.md` + `MEMORY-BANK.md`):
 
 ```text
 memory-bank/
-  README.md               # navigable index for people and agents
+  README.md               # navigable index for people and agents (required)
   domains/                # domain deep dives, when applicable
   integrations/           # integration guides, when applicable
   operations/             # operation and troubleshooting, when applicable
@@ -38,16 +38,13 @@ memory-bank/
   domain-knowledge.md
   conventions.md
   known-risks.md
-  database-schema.md      # phase 2 — when relevant / BLOCKING
-  api-contracts.md        # phase 2 — when relevant / BLOCKING
-  component-catalog.md    # phase 2 — when relevant / BLOCKING
-  .inventory/
-    sources.json
-    gaps.md
-    refresh-history.jsonl
+  database-schema.md      # phase 2 - when a signal line requires it
+  api-contracts.md        # phase 2 - when a signal line requires it
+  component-catalog.md    # phase 2 - when a signal line requires it
+  .inventory/             # scan outputs, coverage.json, history
 ```
 
-MVP files and a navigable README are required. Produce deeper human- and agent-readable guides under bank_root for applicable domains, architecture, integrations and operations, including knowledge found in existing documentation. Choose paths proportional to the repository and link them from the README. Phase 2 files: write from templates when Prior/cited content or inventory signals make them relevant. If Prior already has DDL, OpenAPI, or a UI component map, the matching file is **BLOCKING** (or promote immediately).
+The seven MVP files are required, `README.md` among them. Produce deeper human- and agent-readable guides under bank_root for applicable domains, architecture, integrations and operations, including knowledge found in existing documentation. Choose paths proportional to the repository and link them from the README. Phase 2 files are written when their signal line requires them (`MEMORY-BANK.md`).
 
 | `storage_mode` | `bank_root` |
 |----------------|-------------|
@@ -56,30 +53,65 @@ MVP files and a navigable README are required. Produce deeper human- and agent-r
 
 **Does not** write application code. **Does not** install Python/uv/specify. **Does not** place the bank under `features/NNN-slug/`. **Commit bank when product knowledge; never commit secrets.** Do **not** add `/memory-bank/` as a required SDD gitignore entry.
 
+### Modes
+
+`init` is accepted as an alias of `create`. It is not a mode.
+
+| | `create` | `refresh` | `refresh-light` |
+|---|---|---|---|
+| When | Bank missing, or an MVP file missing | Full update requested, or the bank is stale | Update what changed since the last baseline |
+| Refuses | Every MVP file present: offer `refresh` | Bank or an MVP file missing: offer `create` | Bank or MVP missing: stop, offer `create`. No baseline, or a change with no mapped document: offer `refresh` with confirmation |
+| Evaluates | All modules and signals | All modules, signals, documents, Conflicts, Open gaps, `docs/` | Only the change set (added, changed, removed) and the documents that cite or map those changes |
+| Reads | Manifests, entry points, module evidence, `docs/` | The same, plus the whole current bank, section by section | Changed files, neighbours cited by the affected sections, the affected sections |
+| Touches | Every applicable MVP and phase 2 document | Template-owned sections of every applicable document | Only affected sections, `## Inventory summary`, `tech-stack.json`, `.inventory/` |
+| Gate | Every document and module covered | Every document and module covered | Every change and affected document covered |
+| Baseline | Moves at a passed close | Moves at a passed close | Moves at a passed close, only when changes exist |
+| Verdict | `complete` / `partial` / `blocked` | `complete` / `partial` / `blocked` | `complete` / `partial` / `blocked` |
+
+The procedure of each mode is in its own file (Lazy-load). A run is `complete` only when the coverage gate and close both exit `0`.
+
 ## Lazy-load
 
 | When | Path |
 |------|------|
 | Command playbook (step discovery after gates) | `{{TOOLKIT_ROOT}}/skills/adt-memory-bank/references/command.md` |
+| Mode procedure, only the active mode | `{{TOOLKIT_ROOT}}/skills/adt-memory-bank/references/mode-create.md` (create, init) · `{{TOOLKIT_ROOT}}/skills/adt-memory-bank/references/mode-refresh.md` (refresh) · `{{TOOLKIT_ROOT}}/skills/adt-memory-bank/references/mode-refresh-light.md` (refresh-light) |
+| Coverage gate, `coverage.json`, verdicts and failure codes | `{{TOOLKIT_ROOT}}/skills/adt-memory-bank/references/coverage-gate.md` |
 | Caveman Mode (if active) | `{{TOOLKIT_ROOT}}/skills/_shared/caveman/CAVEMAN.md` - **Lite cap** |
-| Narrative compact (optional) | `{{TOOLKIT_ROOT}}/skills/_shared/caveman/COMPACT.md` — CONTINUITY / known-risks only; requires user **sim** |
+| Narrative compact (optional) | `{{TOOLKIT_ROOT}}/skills/_shared/caveman/COMPACT.md` - CONTINUITY / known-risks only; requires user **sim** |
 | Invocation contexts (`direct` vs `orchestrated`, `IC-DIRECT-ORCHESTRATED`) | `{{TOOLKIT_ROOT}}/skills/_shared/sdd-artifacts/INVOCATION-CONTEXTS.md` |
-| Gate policies, stale, versioning, Step N | `{{TOOLKIT_ROOT}}/skills/_shared/sdd-artifacts/MEMORY-BANK.md` |
+| Healthy and stale rules, modes, gate policy, versioning | `{{TOOLKIT_ROOT}}/skills/_shared/sdd-artifacts/MEMORY-BANK.md` |
 | Manifest, `bank_root`, `.gitignore` | `{{TOOLKIT_ROOT}}/skills/_shared/sdd-artifacts/STORAGE.md` |
 | Dynamic manifest / repository-global root resolution (only when resolving storage) | `{{TOOLKIT_ROOT}}/skills/_shared/sdd-artifacts/STORAGE-RESOLUTION.md` |
 | Templates | `{{TOOLKIT_ROOT}}/skills/_shared/templates/memory-bank/` |
-| Inventory script | Resolve per Step 5 order (toolkit clone / `{{TOOLKIT_ROOT}}` — **not** Glob-only under the host skills install root) |
+| Inventory script | Resolve per Process 5 order (toolkit clone / `{{TOOLKIT_ROOT}}` - **not** Glob-only under the host skills install root) |
 | inventory → specialist synthesis | `skills/adt-memory-bank/references/inventory-specialist-synthesis.md` |
 | Selective retrieval | `{{TOOLKIT_ROOT}}/skills/_shared/sdd-artifacts/SELECTIVE-RETRIEVAL.md` |
 | Reference index (routing only) | `skills/adt-memory-bank/reference.md` |
-| Process step detail (lazy) | `skills/adt-memory-bank/references/<section>.md` |
+| Session configuration and delegation (`native` only, Step -2) | `{{TOOLKIT_ROOT}}/skills/_shared/agents/SPAWN-DIGEST.md` · `{{TOOLKIT_ROOT}}/skills/_shared/agents/SPAWN.md` · `{{TOOLKIT_ROOT}}/skills/_shared/agents/SUBAGENT-MODEL.md` (section Session choice) |
+| Question rendering; children never ask (`native`, or any wave question) | `{{TOOLKIT_ROOT}}/skills/_shared/agents/QUESTIONS.md` |
+| Waves, grouping, handoff, receipt validation, audit, lifecycle (when a wave is planned) | `{{TOOLKIT_ROOT}}/skills/adt-memory-bank/references/agent-waves.md` |
+| Specialist roles (when a wave is planned) | `{{TOOLKIT_ROOT}}/skills/_shared/agents/ROSTER.md` |
+| Writer, evidence and verifier receipts (when a wave is planned) | `{{TOOLKIT_ROOT}}/skills/_shared/agents/RECEIPT.md` |
 | Language surfaces (chat vs spawn) | `{{TOOLKIT_ROOT}}/skills/_shared/agents/LANGUAGE.md` |
 
-**Never by default:** do not preload `references/command.md` before Step -1 gates; do not preload all `references/*.md`, full PIPELINE/ROSTER packs, or all memory-bank templates at once. Contract first (`MEMORY-BANK` + `STORAGE`); after gates load `references/command.md` for step discovery; load **one** `references/<section>.md` per Process step (`SKILL-REFERENCE-RETRIEVAL.md`). Do **not** dump entire `memory-bank/` into prompts.
+**Never by default:** do not preload `references/command.md` before Step -1 gates; do not preload all `references/*.md`, the other mode files, the full PIPELINE pack, the agent contracts outside Step -2 and a planned wave, or all memory-bank templates at once. Contract first (`MEMORY-BANK` + `STORAGE`); after gates load `references/command.md`, then only the active mode file and `coverage-gate.md`, plus `references/agent-waves.md` when a wave is planned. Do **not** dump entire `memory-bank/` into prompts.
 
 ## Process
 
-After gates: **Read `references/command.md`** for ordered step discovery (prefer over dumping this Process into prompts). Then load `references/<section>.md` for procedural tables — **not** full `reference.md`.
+After gates: **Read `references/command.md`** for ordered step discovery. Then load the active mode file (Process 5). Do not load full `reference.md`.
+
+### Step -2 - Session configuration (subagents)
+
+Runs after the boilerplate guardrails and before Step -1b. While its question is pending nothing else runs: no scan and no bank read.
+
+1. Resolve the effective `subagents` capability: `native` when the host exposes an Agent tool or a documented equivalent; otherwise `none`. Unknown means `none`.
+2. If `none` or unknown: skip the contracts and the question, note `subagents=none` for the report, and run every wave in-parent, in order, with the same gate. Never fail the run for lack of an Agent tool.
+3. If `native`:
+   1. Read `{{SDD_ROOT}}/preferences.json` (`orchestrator_mode`; missing means `adaptive`), then `{{TOOLKIT_ROOT}}/skills/_shared/agents/SPAWN-DIGEST.md`, `SPAWN.md` and `SUBAGENT-MODEL.md`.
+   2. Ask the one-time session model and effort question as `SUBAGENT-MODEL.md` section "Session choice" describes, with the rules of `{{TOOLKIT_ROOT}}/skills/_shared/agents/QUESTIONS.md`. Wait for an explicit answer. Silence is not an answer, and a saved preference does not answer it. Record `inherit`, `reuse_saved` or `choose_model`, and finish the new-model branch first.
+   3. Ask it even when the run may stay in-parent under `adaptive`: the question does not decide whether to delegate.
+   4. Show once: `[Orchestrator] Mode active: {orchestrator_mode}. Type orchestrator status to review.`
 
 ### Step -1b - Caveman Mode (Lite cap)
 1. Read `{{SDD_ROOT}}/preferences.json` (create `{ "caveman_mode": false, "caveman_level": "full" }` if missing).
@@ -91,20 +123,26 @@ After gates: **Read `references/command.md`** for ordered step discovery (prefer
 ### 1. Gate check
 
 Report Step -1 checklist. Load `MEMORY-BANK.md` and `STORAGE.md`. **STOP** if unchecked.
-Resolve `invocation_context` per `INVOCATION-CONTEXTS.md` (`IC-DIRECT-ORCHESTRATED`): default `direct` unless Step 0 / Step N parent marks `orchestrated`. Apply the matching observable table.
+Resolve `invocation_context` per `INVOCATION-CONTEXTS.md` (`IC-DIRECT-ORCHESTRATED`): default `direct` unless the caller marks `orchestrated`. Apply the matching observable table.
 
-### 2. Resolve target
+### 2. Resolve target and check health
 
 1. Confirm **consumer** repo (not toolkit unless explicit).
-2. Resolve storage with `$Workflow = classic` (`STORAGE.md`).
-3. `bank_root`:
-   - **repository** -> `$Cwd/memory-bank/`
-   - **global** -> `<classic.path>/memory-bank/`
-4. Never under `features/`.
-5. Mode:
-   - **create** if bank missing/incomplete
-   - **refresh** if user asked or Step 0 marked stale
-   - **refresh-light** if user asked or O3 Step N after code changes
+2. Resolve storage with `$Workflow = classic` (`STORAGE.md`). `bank_root` follows the storage table above. Never under `features/`.
+3. Check the bank **read-only**, without running a script. Read under `bank_root`: the seven MVP files; `.inventory/baseline.json` (exists, readable); `.inventory/sources.json` (`status`, `status_reason`, `generated_at`, `stale_days`); `.inventory/changes.json` (`since`, `baseline`, `added`, `changed`, `removed`); `.inventory/gaps.md` (unchecked `- [ ] BLOCKING:` lines).
+4. Take the first row that matches:
+
+| Observed | Mode |
+|----------|------|
+| `bank_root` or an MVP file missing | `create` |
+| `baseline.json` missing or unreadable | `refresh` (first baseline) |
+| `status_reason` starts with `stale_age` or `stale_lockfile`, `since` is older than `stale_days`, or `changes.json` lists a lockfile or `*.sln` | `refresh` |
+| `changes.json` lists added, changed or removed paths | `refresh-light` |
+| none of the above | healthy: report it and stop, unless the caller asked for a mode |
+
+An unchecked BLOCKING line selects no mode. Report it: the gate stays blocked until the person who wrote the line resolves it.
+
+5. The check reads the last written state. A repository change after the last scan is seen only by the scan of the mode that runs.
 
 ### 3. Gitignore (repository only)
 
@@ -125,90 +163,36 @@ If the user already named the language in this request, record that answer and d
 
 ### 4. Confirm before write
 
-Show (user chat language): mode, full `bank_root`, language, files to create/update. Ask:
+Show (user chat language): mode, the Process 2 check result, full `bank_root`, language, files to create/update. Ask:
 
 Ask a confirmation question in the user chat language, rendered from a localized template that names the target `{path}`, with the ids `confirm` / `adjust` / `cancel` as labels (see `{{TOOLKIT_ROOT}}/skills/_shared/agents/QUESTIONS.md`). Do not copy a fixed-language line. Example, pt-BR (example only): `Posso gravar o memory-bank em '{path}'?`
 
 Write only after `confirm`.
 
-**Offer exception.** When the call passes `offer_confirmed=true` with mode `refresh` from the end-of-cycle offer (`{{TOOLKIT_ROOT}}/skills/_shared/developer-common/step-6-memory-bank-offer.md`), the operator's `confirm` on that offer is this confirmation. Skip the question above and step 3b, because the offer passes the recorded `language`. Go to Step 5. The offer already showed mode, `bank_root`, language and files. Every other invocation keeps this gate.
+**Offer exception.** When the call passes `offer_confirmed=true` with mode `refresh` from the end-of-cycle offer (`{{TOOLKIT_ROOT}}/skills/_shared/developer-common/step-6-memory-bank-offer.md`), the operator's `confirm` on that offer is this confirmation. Skip the question above and step 3b, because the offer passes the recorded `language`. Go to Process 5. The offer already showed mode, `bank_root`, language and files. Every other invocation keeps this gate.
 
-### 5. Inventory (read-only scan of consumer)
+Plan-approved path: when the call passes `plan_approved=true` with mode `refresh` (from `adt-delivery-implement` Step 4), the approved PLAN is the confirmation for that single refresh: skip the confirm-before-write question and run the coverage gate, reporting its verdict. Step 3b still applies when no language is recorded. Go to Process 5.
 
-**Script resolution order** (do **not** Glob only under the host skills install root — sync does not publish `scripts/`):
+### 5. Run the mode
 
-1. `{{TOOLKIT_ROOT}}/scripts/inventory/Invoke-MemoryBankInventory.ps1` (or agent-dev-toolkit clone / `AGENTS.md` toolkit root)
-2. Relative from toolkit repo when `$Cwd` is the toolkit: `./scripts/inventory/Invoke-MemoryBankInventory.ps1`
-3. Optional synced copy under install root **if present**
-4. Only then `references/inventory-fallback.md` (curated allowlist; never full-repo recurse; schema_version **3** + `sources` — `files` is invalid)
+1. Resolve `Invoke-MemoryBankInventory.ps1`. **Script resolution order** (do **not** Glob only under the host skills install root - sync does not publish `scripts/`):
+   1. `{{TOOLKIT_ROOT}}/scripts/inventory/Invoke-MemoryBankInventory.ps1` (or agent-dev-toolkit clone / `AGENTS.md` toolkit root)
+   2. Relative from toolkit repo when `$Cwd` is the toolkit: `./scripts/inventory/Invoke-MemoryBankInventory.ps1`
+   3. Optional synced copy under install root **if present**
+   4. Only then the fallback `references/inventory-fallback.md`. Without the scripts the run **cannot** be `complete`: report `blocked`, do not run close.
+   `Test-MemoryBankCoverage.ps1` is resolved in the same folder.
+2. Load the mode file for the active mode and run its numbered steps: `references/mode-create.md`, `references/mode-refresh.md` or `references/mode-refresh-light.md`. Each one runs the scan, the gate and close; `references/coverage-gate.md` defines the gate.
+3. The scan exits `2` for `not-ready`: a status, not a crash. Read `status_reason`. Any other exit code is an error: stop and report its message.
+4. The skill writes the bank documents, `coverage.json`, and the Conflicts and Open gaps lines of `gaps.md` (`MEMORY-BANK.md` rules 10 and 11). Every other `.inventory/` file comes from the scan.
 
-Prefer script (always scan `$Cwd`; write inventory under `bank_root`):
+### 6. Report and handoff
 
-```powershell
-# create (default)
-pwsh -NoProfile -File "{{TOOLKIT_ROOT}}/scripts/inventory/Invoke-MemoryBankInventory.ps1" -RepoPath "<consumer>" -BankPath "<bank_root>" -AllowCreateInventory
+The final report:
 
-# refresh / refresh-light — pass -Action to match mode for refresh-history.jsonl
-pwsh -NoProfile -File "{{TOOLKIT_ROOT}}/scripts/inventory/Invoke-MemoryBankInventory.ps1" -RepoPath "<consumer>" -BankPath "<bank_root>" -AllowCreateInventory -Action refresh
-pwsh -NoProfile -File "{{TOOLKIT_ROOT}}/scripts/inventory/Invoke-MemoryBankInventory.ps1" -RepoPath "<consumer>" -BankPath "<bank_root>" -AllowCreateInventory -Action refresh-light
-```
-
-Output in `<bank_root>/.inventory/sources.json` (schema_version **3**):
-
-| Field | Meaning |
-|-------|---------|
-| Per source (`sources[]`) | `path` (repo-relative, forward slashes), `last_write_utc`, `length`, `hash` (SHA256), `summary` (1–2 line heuristic) |
-| Roots (portable) | `repo_path` MUST be `.`; `bank_path` MUST be repo-relative forward-slash (usually `memory-bank`) — **never** OS absolute / drive-letter / user-home |
-| Governance | `status` (`ready` \| `not-ready`), `status_reason`, `inventory_hash`, `inventory_summary` |
-
-Exit codes: `0` = `ready`; `2` = `not-ready` (still writes `sources.json` under `bank_root/.inventory/` only). Path escape / missing sources / incomplete hash → `not-ready` + reason. Bloated existing index (> ~200 paths) → reset to curated discovery + note in `status_reason`.
-
-**Observable wire (required):** after the script (or fallback) runs, read `status`, `status_reason`, `inventory_hash`, and `inventory_summary` from `sources.json` and include them in the Step 7 report. Do **not** treat `not-ready` as silent success — surface the reason before create/refresh file fills. Re-runs merge existing `sources` (cap) plus curated discovery; legacy `files` migrates to `sources` once.
-
-If script path unavailable after the resolution order above, run `references/inventory-fallback.md` and write **only** under `<bank_root>/.inventory/` (same v3 governance fields).
-
-### 5b. Inventory → specialist synthesis
-
-Load `references/inventory-specialist-synthesis.md`. Map inventory signals → roster specialists (or thin in-skill fill); merge receipts into bank targets **before** / as the first pass of Step 6.
-
-- **Selective retrieval:** pass portable `bank_root` + named paths + `inventory_summary` / capped source summaries — **never** dump integral `memory-bank/` into specialist or parent prompts (`SELECTIVE-RETRIEVAL.md` / `SR-NO-FULL-DUMP`).
-- **Skip D:** no tracker mutate, no external spec-tool constitution or installers (Credits may mention inspiration; this skill does **not** adopt it).
-
-### 6. Scaffold or refresh files
-
-| Mode | Action |
-|------|--------|
-| create | Copy templates from `templates/memory-bank/`; fill template-owned sections + obvious fields from inventory/README/AGENTS **and** Step 5b synthesis receipts (`references/template-map.md`, `references/tech-stack.md`, `references/inventory-specialist-synthesis.md`) |
-| refresh | Re-run inventory and perform the full source-backed reconciliation below; rewrite the template-owned sections from evidence and update `tech-stack.json`; keep human content and report conflicts |
-| refresh-light | Re-run inventory; update the `## Inventory summary` sections and `tech-stack.json` only; Step 5b only for thin stack hints (no full prose rewrite); append history with `action: refresh-light`. If `caveman_mode` ON and narrative files are large, **offer** (do not auto-run) compact via `COMPACT.md` for `known-risks.md` / feature `CONTINUITY.md` after inventory. |
-
-Ownership is by section heading (`MEMORY-BANK.md` rule 5). `refresh` rewrites the template-owned sections from evidence; `refresh-light` updates only the `## Inventory summary` sections and `tech-stack.json`. Loose content is incorporated into the section the template defines for it, as ordinary documentation: never tagged, prefixed or commented.
-
-Full refresh reconciliation (not required for refresh-light):
-
-1. Treat inventory as a starting index, not an exhaustive repository scan. Discover relevant module roots, nested project manifests, repository instructions, documentation, entry points, tests, schemas and API/UI contracts using targeted file listings and searches. Exclude generated/vendor/build outputs and secret content. Follow references into additional sources when needed; do not read every file indiscriminately.
-2. For each MVP file and each applicable phase-2 file, inspect its existing content and representative current sources. Record portable source paths and classify coverage as reviewed, not applicable, or unverified with a reason. Update supported generated facts, remove a generated claim only when its source no longer exists in the repository (`MEMORY-BANK.md` rule 11), and create applicable missing files. Follow source references until material open questions are resolved or a concrete limitation remains.
-3. Compare human-authored content to current evidence and report conflicts or stale statements with paths. Content that fits no template section is incorporated as ordinary documentation (`MEMORY-BANK.md` rule 5), never tagged, prefixed or commented. When current code contradicts a claim, update the claim and log a `- [ ] Conflict:` line under `## Conflicts` in `gaps.md` (rule 10). Reconcile `gaps.md` by section: a line in `## Conflicts` or `## Open gaps` is removed only when the repository no longer contains what it records (rule 11), so check those lines against current evidence on full refresh; a `## Blocking` line is a human acknowledgement and is never removed or checked automatically; `## Notes` text is kept. Retain unresolved lines. Do not label absent phase-2 signals as unresolved gaps.
-4. Report per-document coverage, evidence paths, unresolved gaps, conflicts and discovery limitations. Inventory `ready` describes inventory integrity, not documentation completeness. Do not claim complete coverage when sources could not be inspected.
-
-Apply the same discovery and reconciliation to create. The bank is the sole destination for new project documentation: inspect existing `docs/` and other relevant documentation as sources, map each topic to an existing bank document or a linked deep dive under bank_root, and preserve meaningful examples, procedures, diagrams, assets and references. Prefer one authoritative bank location per topic; reconcile duplicate claims against source evidence. Preserve human prose and report conflicts instead of overwriting it. Write clear Markdown with task-oriented headings, source links and portable cross-links for both people and agents. Update README with a topic index and mark unverified coverage. Do not create a consumer `docs/` plan or product documentation outside bank_root.
-
-#### Existing documentation sources
-
-Treat `docs/` as read-only: never modify, move or delete its files or attachments. Removal is exclusively manual by the operator. For each relevant source record its destination, evidence and conflicts. Validate links and attachments; copy only relevant, secret-free assets to the bank with origin and destination recorded, or report a gap when verification is impossible. Links within the bank are relative to the source document. For a global bank, identify repository sources by repo-relative path as text rather than inventing a link between roots. Create topic indexes at `domains/README.md`, `architecture/README.md`, `integrations/README.md` and `operations/README.md` only where evidence supports them. Preserve existing bank paths and human text; report unresolved conflicts and unverified or truncated coverage. `refresh-light` is partial and must say so.
-
-Rules:
-
-- Section ownership per `MEMORY-BANK.md` rule 5 (`references/generated-markers.md`)
-- **No secrets** - env names / `***` only (`references/secrets.md`)
-- Evidence-based domain/architecture; unknowns -> `gaps.md`
-- Phase 2 (`database-schema.md`, `api-contracts.md`, `component-catalog.md`): write from templates when relevant; if Prior/cited already has DDL/OpenAPI/UI map, those files are **BLOCKING** (promote immediately or `- [ ] BLOCKING:` until written)
-- Versioning / `.gitignore`: `references/versioning.md`. Dry-run checks: `references/dry-run.md`
-- Material claims cite `Fontes`. Rules 8-12 of `MEMORY-BANK.md` (Fontes, admission, conflicts, non-pruning, agent writing) apply. Current code wins over the bank.
-
-### 7. Report + handoff
-
-Report paths written, stack hints, blocking gaps (if any), storage mode, **inventory governance**: `status` / `status_reason` / `inventory_hash` / `inventory_summary` (from Step 5), and **synthesis roles** used in Step 5b (or `in-skill`). For full refresh include per-document coverage, evidence, conflicts and limitations from the reconciliation above. If `status` is `not-ready`, say so explicitly with the reason before handoff.
+- Starts with the verdict word in the user chat language (pt-BR examples: `COMPLETO`, `PARCIAL`, `BLOQUEADO`; English: `complete`, `partial`, `blocked`). Say `complete` only when the coverage gate and close both exit `0`.
+- For `partial` or `blocked`: list every gate line (`code: detail`) and the scan `status_reason`. The baseline did not move.
+- Always: mode, `bank_root`, storage mode, files written, `status`, `status_reason`, `inventory_hash` and `inventory_summary` from `sources.json`, the gate verdict, the per-document state and source count from `coverage.json`, conflicts and open gaps, and limits (`unverified` documents, anything that could not be inspected).
+- Who did the evidence, the drafting and the verification (in-skill or delegated, per Agents), with the wave count and the `[Spawn]` line when one was written.
 
 Handoff examples:
 
@@ -218,18 +202,36 @@ Handoff examples:
 /adt-memory-bank - refresh-light
 ```
 
+## Agents
+
+The parent runs the scan, the gate, close, `README.md`, `gaps.md` and `coverage.json` in every mode. Work splits into waves when `subagents` is `native`. `references/agent-waves.md` holds the grouping, handoffs, receipt validation and lifecycle. With `none` or unknown, the same waves run in-parent, in order, with the same gate.
+
+| Wave | Who | Writes |
+|------|-----|--------|
+| 0 | Parent, or `shell-runner` for exactly the scan command | `.inventory/` scan outputs only |
+| 1 | `repo-analyst` per module group; `database` or `security` when a signal names it | nothing; finding blocks return in the receipt |
+| 2 | `developer-child` as document writer, one owner per bank file | the bank files named in its handoff |
+| 3 | `repo-analyst` as verifier, never the writer of the document it checks | nothing |
+| End | Parent | `README.md`, `gaps.md`, `coverage.json`, `tech-stack.json`, gate, close |
+
+A verifier failure goes back to the owning writer before the gate runs again. More than 4 children in one wave run in successive waves. Each mode file's Agents section says what that mode splits.
+
 ## Must not
 
 - Write application / test source
 - Create bank under `features/NNN-slug/`
 - Require external spec-tool CLI tooling (installers) or adopt an **external spec-tool constitution** (Skip D / REQ-013)
 - Introduce **tracker mutate** / work-item side effects, or **external spec-tool** trees (Skip D / REQ-013)
-- Skip confirm-before-write, except the `offer_confirmed` path in Process 4.
+- Skip confirm-before-write, except the `offer_confirmed` path and the `plan_approved=true` path in Process 4.
 - Dump entire bank into orchestrator parent / specialist prompts (`SR-NO-FULL-DUMP` / `SELECTIVE-RETRIEVAL.md`)
-- Skip Step 5b when inventory signals domain / schema / auth ambiguity (thin-trivial stack-only may stay in-skill)
-- Do not ignore `IC-DIRECT-ORCHESTRATED` — resolve and apply `direct` vs `orchestrated` (`INVOCATION-CONTEXTS.md`)
+- Do not ignore `IC-DIRECT-ORCHESTRATED` - resolve and apply `direct` vs `orchestrated` (`INVOCATION-CONTEXTS.md`)
+- Report `complete` without the coverage gate and close both exiting `0`, or run close after a gate that did not exit `0`
+- Check, edit or delete a `- [ ] BLOCKING:` line written by a person
+- Write `TBD`, `{{...}}` or HTML comments in a bank document
 - Auto-commit
 - Edit consumer `.gitignore` when `storage_mode` is **global**
 - Add or require `/memory-bank/` in `.gitignore`
 - Commit secrets into the bank (keys, tokens, connection strings, raw `.env`)
-- Leave phase 2 as gaps-only when Prior/cited already has DDL, OpenAPI, or a UI component map (those files are **BLOCKING** — write/promote or `- [ ] BLOCKING:`)
+- Leave a phase 2 file as gaps-only when its signal line requires it (write the file, then run the scan again)
+- Let a child ask the operator: a child returns `needs-confirm.` and the parent asks
+- Start a wave with more than 4 children at once

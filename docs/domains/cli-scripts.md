@@ -13,7 +13,8 @@ Operator entry points under `scripts/`.
 | `scripts/validation/validate-core.ps1` | Core contract suite (alias `validate-all.ps1`) |
 | `scripts/validation/Invoke-AdapterCiSmoke.ps1` | CI-parity smoke for one registry adapter |
 | `scripts/validation/Assert-AdapterPublish.ps1` | Adapter static checks plus one real publish (`-Adapter <id>`, `-All`); work under `.adt-work/` |
-| `scripts/inventory/Invoke-MemoryBankInventory.ps1` | Read-only bank inventory (`ready` \| `not-ready`) |
+| `scripts/inventory/Invoke-MemoryBankInventory.ps1` | Bank scan into `.inventory/`; `-Action close` advances the baseline only after a passing gate |
+| `scripts/inventory/Test-MemoryBankCoverage.ps1` | Coverage gate: `verdict: complete` \| `partial` \| `blocked`; exit `0` or `2` |
 | `scripts/trace/Invoke-TraceHarvest.ps1` | Feature-scoped TRACE harvest |
 | `scripts/trace/Invoke-AuthorshipGitNotes.ps1` | Opt-in authorship git-notes (default off; never TRACE SoT) — [guide 09](../guides/09-authorship-git-notes.md) |
 | `scripts/session/Invoke-DevelopSessionGate.ps1` | Scoped session helper |
@@ -29,6 +30,7 @@ Every executable script path referenced from `core/skills/**/*.md` is classified
 | Source | Caller / reference | Class | Installed destination |
 |--------|--------------------|-------|-----------------------|
 | `scripts/inventory/Invoke-MemoryBankInventory.ps1` | `adt-memory-bank`, shared MEMORY-BANK contract | runtime | matching `TOOLKIT_ROOT/scripts/inventory/` path |
+| `scripts/inventory/Test-MemoryBankCoverage.ps1` | `adt-memory-bank` coverage gate reference | runtime | matching `TOOLKIT_ROOT/scripts/inventory/` path |
 | `scripts/session/Invoke-DevelopSessionGate.ps1` | scoped session contract | runtime | matching `TOOLKIT_ROOT/scripts/session/` path |
 | `scripts/validation/Invoke-SiblingReadinessGate.ps1` | shared readiness-severity contract | runtime | matching `TOOLKIT_ROOT/scripts/validation/` path |
 | `scripts/validation/validate-session-gates.ps1` | shared SESSION contract | runtime | matching `TOOLKIT_ROOT/scripts/validation/` path |
@@ -56,6 +58,7 @@ These scripts are independent utilities, not a required sequence or approval pip
 | Utility | Use |
 |---------|-----|
 | `Invoke-MemoryBankInventory.ps1` | Explicitly requested inventory of an existing or authorized memory bank |
+| `Test-MemoryBankCoverage.ps1` | Explicitly requested coverage check of an existing memory bank; read-only |
 | `Invoke-SiblingReadinessGate.ps1` | Optional readiness diagnostic for consumers that request it |
 | `Invoke-TraceHarvest.ps1` | Explicit summary of `features/NNN-slug/TRACE.jsonl` |
 
@@ -73,6 +76,18 @@ pwsh -NoProfile -File .\scripts\inventory\Invoke-MemoryBankInventory.ps1 `
 - **Portable paths only** in `sources.json` (`repo_path`, `bank_path`, and each source `path`) — never OS absolute / machine-local roots.
 - Never modifies application source. Secret-named leaves get a redacted summary heuristic.
 - Assert smoke: `scripts/validation/Assert-MemoryBankInventory.ps1` (wired in `validate-core`).
+
+### Memory-bank coverage gate
+
+```powershell
+pwsh -NoProfile -File .\scripts\inventory\Test-MemoryBankCoverage.ps1 `
+  -RepoPath . -BankPath .\memory-bank -Mode refresh
+```
+
+- `-Mode` is `create`, `refresh` or `refresh-light`. The gate is read-only: it writes no file and prints no file content.
+- The first output line is `verdict: complete`, `partial` or `blocked`; each failure follows as one `code: detail` line. Exit `0` = complete; exit `2` = partial or blocked.
+- Reads `.inventory/run.json`, `modules.json`, `coverage.json` and `gaps.md`, plus `changes.json` for `refresh-light`.
+- Smoke: `scripts/validation/Assert-MemoryBankCoverage.ps1` (check `memory-bank-coverage` in `validate-core`).
 
 ### Sibling readiness (selective)
 

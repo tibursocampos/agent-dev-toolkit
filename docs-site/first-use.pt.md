@@ -21,7 +21,7 @@ Para trabalho com várias stories, brownfield ou pouco claro, use a [Entrega orq
 | Skill | O que faz | Exemplo |
 |-------|-----------|---------|
 | `adt-epic-planner` | Descoberta e decomposição opcional de uma iniciativa com várias features; cria um `EPIC.md` navegável | `/adt-epic-planner` |
-| `adt-memory-bank` | Cria ou atualiza `memory-bank/`. Para quando o bank está escrito | `/adt-memory-bank` |
+| `adt-memory-bank` | Cria, atualiza ou atualiza só o que mudou em `memory-bank/`. Informa `complete`, `partial` ou `blocked` pelo portão de cobertura | `/adt-memory-bank` |
 | `adt-orchestrate-analyze` | Classifica, pergunta, define `needs_*`, aloca especialistas, aprova o backlog | `/adt-orchestrate-analyze` |
 | `adt-orchestrate-prepare` | Arquivos da story, depois um PRD e um PLAN por story aprovada | `/adt-orchestrate-prepare - features/NNN-slug/` |
 | `adt-orchestrate-implement` | Um filho `adt-sdd-develop` por passo do PLAN, depois revisão, testes e security | `/adt-orchestrate-implement - features/NNN-slug/` |
