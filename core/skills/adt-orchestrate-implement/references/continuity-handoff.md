@@ -7,6 +7,7 @@ The canonical PLAN carries implementation state. CONTINUITY, when present, is op
 Stop dispatch when:
 
 - the requested PLAN scope is complete;
+- a `per_story` story has no eligible step left: summarize it and wait for the operator's answer (`develop-modes.md`);
 - a child reports a real blocker or required validation fails;
 - a material scope, acceptance, access, or implementation decision is unresolved for a step; that step and its dependents do not dispatch, and independent eligible steps may still dispatch;
 - another conversation may be implementing the same PLAN concurrently; or
@@ -24,4 +25,4 @@ Carry a concise pointer to a decision only when it constrains the assigned step 
 
 Run closeout only when it is part of the requested scope. Complete PLAN-required validation and one substantive review. Reuse current results for the same stack, command, and unchanged working tree; do not rerun a full suite only because review also checks tests. After an in-scope correction, rerun only affected checks; record when no rerun was needed. Request focused specialists only for concrete risks. Keep closeout activities in O3's contextual progress table and record evidence/limits in the PLAN; do not create a second table or CONTINUITY progress state. Do not commit, push, publish, or install unless separately authorized.
 
-The table owner redraws the complete current table after each meaningful closeout result and at handoff. If a change invalidates prior evidence, identify the affected check and re-run only the verification needed by the shared closeout contract.
+The table owner redraws the table after each meaningful closeout result; the full detailed table appears at final closeout and handoff. If a change invalidates prior evidence, identify the affected check and re-run only the verification needed by the shared closeout contract.

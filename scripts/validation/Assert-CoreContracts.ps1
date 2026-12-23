@@ -2837,6 +2837,11 @@ Assert-ContractMarkers 'O3SerialReadiness' $o3 @(
     'The parent reconciles each result into the PLAN',
     'Two conversations must not implement the same PLAN concurrently'
 )
+Assert-ContractMarkers 'O3PacingOwner' (Read-Contract 'core/policy/guardrails.md') @(
+    '`per_story` (default and recommended)',
+    'a bare approval means `per_story`',
+    'Classic SDD and ADT Delivery keep only `step_by_step` and `continuous`'
+)
 Assert-ContractMarkers 'SingleTableOwnership' $table @(
     'Only the owner below renders the contextual progress table',
     'O2 (`adt-orchestrate-prepare`) with internal spec/plan | O2',

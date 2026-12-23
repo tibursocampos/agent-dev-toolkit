@@ -24,7 +24,7 @@ O2. Prepares PRD and PLAN for each selected story. Drafting and saving are prepa
 
 ### `adt-orchestrate-implement`
 
-O3. Dispatches one child per eligible PLAN step, serially. It reconciles each result into the PLAN before the next dispatch and resumes from persisted progress and partial work. Uses the selected `step_by_step` or `continuous` cadence. No SESSION flags, claims, or CONTINUITY progress mirror are required. Detail: [01](01-orchestrated-delivery.md).
+O3. Dispatches one child per eligible PLAN step, serially. It reconciles each result into the PLAN before the next dispatch and resumes from persisted progress and partial work. Uses the selected cadence: `per_story` (default), `step_by_step`, or `continuous`. No SESSION flags, claims, or CONTINUITY progress mirror are required. Detail: [01](01-orchestrated-delivery.md).
 
 ### `adt-sdd-spec`
 

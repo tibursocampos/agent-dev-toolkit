@@ -7,7 +7,7 @@ Procedural details for `skills/adt-orchestrate-implement/SKILL.md`. Load only th
 | PLAN path and selection | `references/plan-acquisition.md` |
 | PLAN semantics and acceptance | `references/plan-contract.md` |
 | Queue, one-child dispatch, and reconciliation | `references/step-queue-spawn.md` |
-| Step-by-step and continuous pacing | `references/develop-modes.md` |
+| Step-by-step, per-story, and continuous pacing | `references/develop-modes.md` |
 | Serial dispatch and manual fallback | `references/execution-modes.md` |
 | Shared table ownership | `{{TOOLKIT_ROOT}}/skills/_shared/sdd-artifacts/LIVE-STAGE-TABLE.md` |
 | Handoff, stop, and requested closeout | `references/continuity-handoff.md` |

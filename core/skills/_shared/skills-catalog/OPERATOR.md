@@ -67,7 +67,7 @@ Deep dive: `docs/domains/git-ops.md` (and `_shared/developer-common/step-4-commi
 | `adt-epic-planner` | Optional initiative discovery for work likely to span multiple features. It writes a navigable `EPIC.md`; it is not a prerequisite for O1 or a delivery tracker. When starting O1 from it, identify the relevant EPIC and select a stable feature ID; O1 reads relevant context without inheriting extra gates. |
 | `adt-orchestrate-analyze` | Proportional triage and specialists for concrete questions. Memory Bank and sidecars are optional context; no backlog approval gate. O1 owns one contextual table and does not write app code. |
 | `adt-orchestrate-prepare` | Prepares PRD/PLAN per selected story; one approval covers the complete explicitly listed PLAN set before implementation. Independent stories may proceed when another is blocked; parent does not implement. |
-| `adt-orchestrate-implement` | Serial queue: one PLAN step per child; reconcile each result before the next dispatch. Step-by-step or continuous cadence; no SESSION/claim prerequisites. Parent does not implement app code. |
+| `adt-orchestrate-implement` | Serial queue: one PLAN step per child; reconcile each result before the next dispatch. Cadence `per_story` (default), `step_by_step`, or `continuous`; no SESSION/claim prerequisites. Parent does not implement app code. |
 
 ---
 

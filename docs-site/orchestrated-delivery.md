@@ -24,7 +24,7 @@ Memory Bank, CONTINUITY, CHANGE, TASKS, and specialist sidecars are optional con
 
 The PLAN is the only persisted implementation-progress source. O1, O2, and O3 each own one contextual chat table. Internal spec/plan/develop calls do not draw a competing table. The [architecture guide](architecture.md) describes the toolkit's shared contracts and their relationships.
 
-O3 uses `step_by_step` or `continuous` cadence, but implementation remains serial: one PLAN step per child. Reconcile delivery and update the PLAN before dispatching the next step. SESSION flags and claims are not prerequisites. On resume, use persisted PLAN state and inspect partial work; do not repeat a completed step only because a receipt or session flag is absent.
+O3 paces with `per_story` (default), `step_by_step`, or `continuous`; `per_story` runs one story's PLAN and then stops for a summary and a `continue` answer. Implementation remains serial: one PLAN step per child. Reconcile delivery and update the PLAN before dispatching the next step. SESSION flags and claims are not prerequisites. On resume, use persisted PLAN state and inspect partial work; do not repeat a completed step only because a receipt or session flag is absent.
 
 ## Closeout
 

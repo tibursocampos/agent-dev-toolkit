@@ -146,7 +146,7 @@ adt-orchestrate-prepare - features/NNN-slug/
 adt-orchestrate-implement - features/NNN-slug/
 ```
 
-O1 investigates concrete questions, then drafts the feature and its justified stories. O2 runs `adt-sdd-spec` and `adt-sdd-plan` for each eligible story and reconciles the resulting contracts across the set. It presents the complete set for one approval before implementation. O3 hands one PLAN step to each `adt-sdd-develop` child and reconciles its evidence before the next dispatch. [Orchestrated Delivery](../sessions/01-orchestrated-delivery.md)
+O1 investigates concrete questions, then drafts the feature and its justified stories. O2 runs `adt-sdd-spec` and `adt-sdd-plan` for each eligible story and reconciles the resulting contracts across the set. It presents the complete set for one approval before implementation. O3 hands one PLAN step to each `adt-sdd-develop` child and reconciles its evidence before the next dispatch. By default (`per_story`) it pauses after each story's PLAN. [Orchestrated Delivery](../sessions/01-orchestrated-delivery.md)
 
 Specialists answer questions where their expertise can change the outcome. The coordinator records evidence and material decisions in the canonical artifacts. A separate architecture or security note is useful when the investigation warrants one. [Specialist dispatch](../SPAWN.md)
 

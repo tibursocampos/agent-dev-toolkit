@@ -1113,6 +1113,18 @@
       ]
     },
     {
+      "id": "o3-pacing-three-cadences",
+      "skill": "adt-orchestrate-implement",
+      "files": [
+        "SKILL.md"
+      ],
+      "mustContain": [
+        "step_by_step",
+        "per_story",
+        "continuous"
+      ]
+    },
+    {
       "id": "forma-a-spec-no-memory-bank-required",
       "skill": "adt-sdd-spec",
       "files": [
