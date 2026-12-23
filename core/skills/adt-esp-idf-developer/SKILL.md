@@ -50,7 +50,7 @@ Before recommending an API, command, target-specific option, or security feature
 - `sdkconfig.defaults`, generated local configuration, and any project-specific overrides;
 - validation boundary: host-only, compile-only, device runtime, or HIL.
 
-If target or version evidence is missing, ask for it or state the uncertainty before using version-sensitive guidance. Never infer ESP-IDF from an ESP32 family name alone.
+If target or version evidence is missing, stop the version-sensitive work and ask for it per `{{TOOLKIT_ROOT}}/skills/_shared/agents/QUESTIONS.md`; do not proceed on an assumed version. Never infer ESP-IDF from an ESP32 family name alone.
 
 ### 1. Preserve the native workflow
 
@@ -69,6 +69,8 @@ Use the project's C/C++ layout and existing component boundaries. Label results 
 For flash, erase, OTA, boot, secure-boot, encryption, signing, rollback, or provisioning guidance, require the target, version, bootloader/configuration, and recovery context first. Keep credentials, tokens, private keys, and device secrets out of source, configuration, logs, and evidence.
 
 Before any flash, erase, or OTA operation, run the preflight in `references/validation-and-safety.md`: exact target, verified port or OTA channel, partition table, approved backup, and recovery evidence are all required. If one is missing, stop operation-specific guidance. Treat secure boot, flash encryption, signing, rollback, OTA, eFuse, and provisioning as separate decisions qualified by the actual SoC/version/configuration and threat/recovery context.
+
+Before final validation and review (or before the handoff when the skill has none), once per cycle, follow `{{TOOLKIT_ROOT}}/skills/_shared/developer-common/step-6-memory-bank-offer.md`.
 
 ## Handoff
 

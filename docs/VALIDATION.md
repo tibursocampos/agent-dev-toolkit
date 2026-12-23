@@ -44,6 +44,7 @@ Planning checks also cover outcome-based story sizing and observable API-contrac
 | Assert / script | Role |
 |-----------------|------|
 | `Assert-MemoryBankInventory.ps1` | Inventory script + `ready` / `not-ready` contract smoke (portable paths in `sources.json`) |
+| `Assert-MemoryBankCoverage.ps1` | Coverage gate smoke: `complete`, `partial` and `blocked` fixtures, exit `0` and `2` (check `memory-bank-coverage`) |
 | `Assert-DevelopSessionGate.ps1` / `validate-session-gates.ps1` | Retained session helper contract for consumers that explicitly use it |
 | `Assert-TraceEmitterFailOpen.ps1` | Fail-open emitter + `TraceEmitCommon` parity |
 | `validate-trace.ps1` | Per-feature TRACE validate (`-RequireArchiveComplete` at wave close) |
@@ -55,6 +56,7 @@ Run an optional helper only for a consumer that explicitly uses it; these comman
 | Script | When | Domain detail |
 |--------|------|---------------|
 | `scripts/inventory/Invoke-MemoryBankInventory.ps1` | Refresh `memory-bank/.inventory/` (`ready` \| `not-ready`; **portable** paths only) | [cli-scripts](domains/cli-scripts.md#memory-bank-inventory) |
+| `scripts/inventory/Test-MemoryBankCoverage.ps1` | Coverage gate: `verdict: complete` \| `partial` \| `blocked`; exit `0` only when complete | [cli-scripts](domains/cli-scripts.md#memory-bank-coverage-gate) |
 | `scripts/session/Invoke-DevelopSessionGate.ps1` | Scoped session contract; not a Classic/O1/O2/O3 prerequisite | [cli-scripts](domains/cli-scripts.md#session-helper) |
 | `scripts/validation/Invoke-SiblingReadinessGate.ps1` | Selective `adt-requirement-review` / backlog readiness diagnostic | [standalone backlog contract](domains/core.md#requirement-review-readiness-standalone-backlog-contract) |
 | `scripts/trace/Invoke-TraceHarvest.ps1` | Summarize `features/NNN-slug/TRACE.jsonl` only | [cli-scripts](domains/cli-scripts.md#trace-harvest) |

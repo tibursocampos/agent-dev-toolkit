@@ -12,6 +12,8 @@ O agente usa o componente de pergunta nativo do host somente quando a opção es
 
 Nos dois casos, o fluxo espera. A pergunta continua aberta até ser respondida. Silêncio, tempo esgotado ou o fim de um turno não são resposta.
 
+No Codex, o componente de pergunta pode fechar antes de você responder. O agente espera cerca de um minuto e verifica de novo; se você ainda não tiver respondido, ele repete a pergunta em texto, com opções numeradas.
+
 ## Como responder
 
 Responda no seu idioma. Qualquer um destes funciona:
@@ -59,11 +61,16 @@ O agente usa somente a linha do próprio host. Um nome de ferramenta nesta tabel
 |------|-----------|
 | `claude`, `grok`, `zcode` | `AskUserQuestion` |
 | `hermes` | `ask_user` |
-| `cursor`, `antigravity`, `codex`, `copilot`, `opencode`, `openhands` | Nenhum. Perguntas em texto com opções numeradas. |
+| `cursor` | `cursor/ask_question` |
+| `codex` | `request_user_input_async` |
+| `copilot` | Componente confirmado pelo operador; o nome do mecanismo não é registrado. |
+| `antigravity`, `opencode`, `openhands` | Nenhum. Perguntas em texto com opções numeradas. |
 
 ## Quem pergunta
 
 Somente a sessão principal faz perguntas a você. Subagentes nunca perguntam diretamente. Quando um subagente precisa de uma resposta, ele para e informa a pergunta no seu recibo. A sessão principal então pergunta a você e espera.
+
+Uma dúvida sobre negócio, arquitetura, escopo ou comportamento nunca é decidida pelo planejador nem pelo implementador. Ela é perguntada uma vez pelo componente de pergunta. A pergunta fica `pending` até que uma resposta seja processada, e somente o trabalho que depende dela para. O trabalho independente continua. Um subagente que não consegue decidir essa dúvida para e informa `needs-confirm.` no seu recibo; a sessão principal repassa a pergunta.
 
 ## Perguntas de texto livre
 

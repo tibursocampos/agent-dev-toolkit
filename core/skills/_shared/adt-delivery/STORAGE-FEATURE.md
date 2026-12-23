@@ -17,7 +17,7 @@ Used by adt-delivery-flow, adt-delivery-refine, adt-delivery-plan and adt-delive
 
 - `bank_root` follows `{{TOOLKIT_ROOT}}/skills/_shared/sdd-artifacts/MEMORY-BANK.md`, section "Path resolution", with the storage root resolved above: repository storage `$Cwd/memory-bank/`; global storage `<classic.path>/memory-bank/`.
 - Never place the bank under `features/NNN-slug/`.
-- Refine and plan read it selectively and never write it. When the approved plan identifies documentary impact, implementation updates the approved bank paths once after development and before final validation and review. Do not fall back to local storage for a global root.
+- Refine and plan read it selectively and never write it. When the approved plan identifies documentary impact, implementation updates the approved bank paths once, in mode `refresh`, after development and before final validation and review. Do not fall back to local storage for a global root.
 
 ## Feature directory
 

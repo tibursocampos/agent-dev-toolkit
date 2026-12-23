@@ -6,7 +6,7 @@ title: Using skills
 
 Invoke skills by **id** (kebab-case under `core/skills/`). The id is the same on every host. The prefix is host-specific (`/`, `$`, `use skill`, or the OpenCode `skill` tool). Compat on many hosts: `use skill <id>`, or natural language that matches the skill description.
 
-After any sync, invoke **`adt-help-skills`**. It reads the installed catalog (`CATALOG.md` and `OPERATOR.md`). There are **52** invocable skills. Folders under `core/skills/_shared/` are packs, not skills. The architect, database, security, repo-analyst, and shell-runner files under `core/agents/` are roster roles, not skill ids.
+After any sync, invoke **`adt-help-skills`**. It reads the installed catalog (`CATALOG.md` and `OPERATOR.md`). There are **50** invocable skills. Folders under `core/skills/_shared/` are packs, not skills. The architect, database, security, repo-analyst, and shell-runner files under `core/agents/` are roster roles, not skill ids.
 
 Host routing is adapter-specific: Copilot has `router=false`, so the `core/router/AGENTS.md` guidance is embedded in its generated `copilot-instructions.md`; this is not a separate skill id or live-host proof.
 
@@ -207,6 +207,26 @@ For a feature flow, closeout follows the approved PLAN's required validation and
 `adt-performance-profile` audits first, waits for a workflow choice, then proves the change with a micro-benchmark.
 
 `adt-framework-upgrade` modes: `audit`, `plan`, `migrate`, `validate`. Packs on disk: `angular`, `dotnet`. If the mode is omitted, the skill asks once. `migrate` needs **sim**. The skill id never includes a version number (`dotnet10-upgrade` and `framework-upgrade-vN` are forbidden). `targetVersion` must be greater than `currentVersion`.
+
+### Memory bank
+
+`adt-memory-bank` writes `memory-bank/`: `README.md` (the router), `project-context.md`, `architecture.md`, `domain-knowledge.md`, `conventions.md`, `known-risks.md`, `tech-stack.json` and `.inventory/`. Only skills write the bank; people read it. `docs/` is a read-only source, never modified.
+
+It has three modes:
+
+| Mode | Use when | What it evaluates and rewrites | Refuses |
+|------|----------|--------------------------------|---------|
+| `create` (`init` is an alias) | The bank or an MVP file is missing | Every module and signal; writes every applicable document | Every MVP file present: offers `refresh` |
+| `refresh` | A full update is requested, or the bank is stale | Every module, signal, document, Conflicts, Open gaps and `docs/`; rewrites the template sections of every applicable document | Bank or an MVP file missing: offers `create` |
+| `refresh-light` | Only what changed since the last baseline must be updated | Added, changed and removed paths and the documents that cite them; rewrites only the affected sections, `Inventory summary` and `tech-stack.json` | Bank missing: stops. No baseline, or a changed path with no document: offers `refresh` |
+
+Coverage gate: every run ends with `Test-MemoryBankCoverage.ps1`. Its first line is `verdict: complete`, `partial` or `blocked`, followed by one line for each failure. The report starts with that verdict word.
+
+- `complete`: the only result reported as success. The baseline advances.
+- `partial`: the bank is usable, but a listed part is not covered, for example a document without a state, a placeholder, a `Fontes` path that does not exist, or a module without a document. The report lists what is missing. The baseline does not advance.
+- `blocked`: an input cannot be read, or an open `- [ ] BLOCKING:` line needs a person. The baseline does not advance.
+
+End of cycle: each development skill offers one memory-bank `refresh` after development and before final validation. Answer `confirm` to run it, or `skip` to write nothing. The offer is never `refresh-light`; it is asked once per cycle, and a subagent defers it to the parent. A `partial` or `blocked` result from that offer is reported as not finished. `adt-commit`, `adt-push`, `adt-open-github-pr` and `adt-code-review` never offer it. `adt-delivery-implement` keeps its own planned update instead of the offer.
 
 ### Platform skills
 

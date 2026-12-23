@@ -1,31 +1,22 @@
 # Inventory gaps
 
-Unchecked items mean the bank is incomplete for that topic.  
-Use `- [ ] BLOCKING:` only when Step 0 must treat the bank as stale/incomplete.
+## Index
 
-## MVP coverage
+- Responde: open uncertainties, conflicts and blocking items of this bank.
+- Ler quando: before a refresh and before trusting a bank document.
+- Seções: Blocking, Conflicts, Open gaps, Notes.
 
-- [ ] project-context filled from evidence
-- [ ] tech-stack.json matches detected manifests
-- [ ] architecture entry points verified
-- [ ] domain-knowledge has at least one evidenced area (or N/A noted)
-- [ ] conventions aligned with AGENTS/README
-- [ ] known-risks reviewed once
-
-## Phase 2 / rich contracts
-
-When Prior/cited content already has DDL, OpenAPI, or a UI component map, the matching file is **BLOCKING** (write/promote it, or `- [ ] BLOCKING:` until written). Empty stubs here are **not** “optional forever” in that case.
-
-When those signals are absent, list only; do not require files.
-
-- [ ] api-contracts (OpenAPI/Swagger detected: {{OPENAPI_HINT}})
-- [ ] database-schema (EF/Prisma/SQL migrations detected: {{DB_HINT}})
-- [ ] component-catalog (design system / large UI kit detected: {{UI_HINT}})
+Ownership is by section. Lines in Blocking are human acknowledgements: the skill never removes or checks them. Lines in Conflicts and Open gaps are removed only when the repository no longer contains what they record. Notes holds plain explanatory text.
 
 ## Blocking
 
-<!-- Example: - [ ] BLOCKING: no README and no AGENTS - cannot establish purpose -->
+Add `- [ ] BLOCKING: <reason>` here only when the bank must be treated as stale or incomplete until a person reviews it.
+
+## Conflicts
+
+## Open gaps
 
 ## Notes
 
 Gaps are regenerable under `.inventory/`. Prefer gitignoring `.inventory/` in the consumer.
+Phase 2 signals seen at scaffold: OpenAPI/Swagger {{OPENAPI_HINT}}; database access {{DB_HINT}}; design system / UI kit {{UI_HINT}}. Absent signals are not gaps.

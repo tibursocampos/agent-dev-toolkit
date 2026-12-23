@@ -10,7 +10,7 @@ Open the application repo in the agent after [Get started](get-started.md). The 
 /adt-help-skills
 ```
 
-`adt-help-skills` reads `CATALOG.md` and `OPERATOR.md`. It does not invent ids. There are **52** skills. Folders under `core/skills/_shared/` are packs, not skills. Roster files under `core/agents/` are not skill ids.
+`adt-help-skills` reads `CATALOG.md` and `OPERATOR.md`. It does not invent ids. There are **50** skills. Folders under `core/skills/_shared/` are packs, not skills. Roster files under `core/agents/` are not skill ids.
 
 The id is the same on every host. Cursor and Claude prefix `/`. Codex and ZCode prefix `$`. OpenCode calls the `skill` tool. The examples below use `/`.
 
@@ -21,7 +21,7 @@ For multi-story, brownfield, or unclear work, use [Orchestrated Delivery](orches
 | Skill | What it does | Example |
 |-------|----------------|---------|
 | `adt-epic-planner` | Optional discovery and decomposition for a multi-feature initiative; writes a navigable `EPIC.md` | `/adt-epic-planner` |
-| `adt-memory-bank` | Create or refresh `memory-bank/`. Stops when the bank is written | `/adt-memory-bank` |
+| `adt-memory-bank` | Create, refresh or refresh-light `memory-bank/`. Reports `complete`, `partial` or `blocked` from the coverage gate | `/adt-memory-bank` |
 | `adt-orchestrate-analyze` | Classify, ask, set `needs_*`, staff specialists, approve the backlog | `/adt-orchestrate-analyze` |
 | `adt-orchestrate-prepare` | Story files, then one PRD and one PLAN per approved story | `/adt-orchestrate-prepare - features/NNN-slug/` |
 | `adt-orchestrate-implement` | One `adt-sdd-develop` child per PLAN step, then review, tests, and security | `/adt-orchestrate-implement - features/NNN-slug/` |
@@ -83,4 +83,4 @@ For an initiative, you can create an EPIC and then start O1 for one selected fea
 | `adt-help-skills` | The installed catalog, `CATALOG.md` and `OPERATOR.md` | `/adt-help-skills` |
 | `adt-settings` | Show or save the general model and effort for subagents, or return to inheriting | `/adt-settings` |
 
-That is 16 delivery skills, 15 implementation skills, and 21 review/platform/git skills: 52 total. Next, for a feature: [Orchestrated Delivery](orchestrated-delivery.md).
+That is 16 delivery skills, 15 implementation skills, and 19 review/platform/git skills: 50 total. Next, for a feature: [Orchestrated Delivery](orchestrated-delivery.md).

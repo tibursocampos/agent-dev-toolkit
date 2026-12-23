@@ -1,24 +1,13 @@
 # Inventory gaps
 
-Unchecked items mean the bank is incomplete for that topic.
-Use `- [ ] BLOCKING:` only when Step 0 must treat the bank as stale/incomplete.
+## Index
 
-## MVP coverage
+- Responde: open uncertainties, conflicts and blocking items of this bank.
+- Ler quando: before a refresh and before trusting a bank document.
+- Secoes: Blocking, Conflicts, Open gaps, Notes.
 
-- [x] project-context filled from evidence
-- [x] tech-stack.json matches detected manifests (markdown, powershell)
-- [x] architecture entry points verified
-- [x] domain-knowledge has at least one evidenced area (or N/A noted)
-- [x] conventions aligned with AGENTS/README
-- [x] known-risks reviewed once
-
-## Phase 2 / rich contracts
-
-When Prior/cited content already has DDL, OpenAPI, or a UI component map, the matching file is **BLOCKING** (write/promote it, or `- [ ] BLOCKING:` until written).
-
-- [ ] api-contracts (OpenAPI/Swagger detected: no)
-- [ ] database-schema (EF/Prisma/SQL migrations detected: no)
-- [ ] component-catalog (design system / large UI kit detected: no)
+The inventory cannot verify documentation coverage. Record evidence-based unresolved gaps below.
+Unchecked BLOCKING entries require review; checked entries remain as history.
 
 ## Blocking
 
@@ -29,19 +18,22 @@ When Prior/cited content already has DDL, OpenAPI, or a UI component map, the ma
 - [x] BLOCKING: source drift detected (10 source(s)); reviewed 2026-11-07: adaptive orchestration and capability fallback are reflected in conventions; Grok/OpenHands path-boundary checks and OpenCode configuration preservation are recorded with static/live-host evidence limits. No database, API, or UI contracts were added.
 - [x] BLOCKING: source drift detected (11 source(s)); reviewed 2026-11-20: documentation, router and flow-closeout claims were compared with current workflow contracts; updated entry maps and removed stale mandatory-gate descriptions.
 - [x] BLOCKING: source drift detected (1 source(s)); reviewed 2026-11-20: local documentation plan records the completed strict MkDocs build and review; no source or stack additions.
+- [ ] BLOCKING: source drift detected (19 source(s)); review and check off
+
+## Conflicts
+
+- [ ] Conflict: domain-knowledge.md "Feature 020 remains IN_PROGRESS" vs features/020-classic-external-access/US01/PLAN/PLAN_020_classic_external_access.md (absent in this worktree; features/ is not versioned) (verified 2026-12-22)
+
+## Open gaps
+
+- [ ] Configure `RELEASE_SYNC_APP_ID` and `RELEASE_SYNC_APP_PRIVATE_KEY` in GitHub Actions with the required narrow permissions; verify live token mint and ancestry reconciliation. No secret values are stored here.
+- [ ] Run GitHub Actions for the final workflow changes on a PR to `develop`; local `validate-core` and docs build do not prove remote checks/ruleset integration.
+- [ ] Confirm real host/provider external-access enforcement, production I/O, isolation/TOCTOU behavior, and the Windows case-sensitive-directory fixture; current evidence remains contract/fixture-only.
+- [ ] Verify live model/effort option discovery and application for each provider/surface; current evidence is contract/schema documentation and operator-reported Claude/Codex manual testing, not independent host telemetry.
 
 ## Notes
 
-Preserved content records provenance only; its current validity is unverified until reviewed against its source.
-Preserved note (validity unverified): - [x] api-contracts (OpenAPI/Swagger detected: no)
-Preserved note (validity unverified): - [x] database-schema (EF/Prisma/SQL migrations detected: no)
-Preserved note (validity unverified): - [x] component-catalog (design system / large UI kit detected: no)
-Preserved note (validity unverified): Review basis: inventory is `ready` at hash `fb07cb6220b3a73b1db80888222f17cc0e77c9aeb49d4654afa0b176d4450bcc` (144 sources; Markdown, PowerShell, and YAML). MVP coverage was reviewed on 2026-11-20 against the current project context, stack signals, architecture entry points, domain knowledge, conventions, and known risks. The 11 changed sources were reviewed and their workflow, documentation, and router implications are represented in the bank.
-Preserved note (validity unverified): No DDL/SQL migrations, OpenAPI/Swagger specification, or UI component map were detected; phase-2 files are not currently required.
-Preserved note (validity unverified): ## Open gaps
-Preserved note (validity unverified): - [ ] Configure `RELEASE_SYNC_APP_ID` and `RELEASE_SYNC_APP_PRIVATE_KEY` in GitHub Actions with the required narrow permissions; verify live token mint and ancestry reconciliation. No secret values are stored here.
-Preserved note (validity unverified): - [ ] Run GitHub Actions for the final workflow changes on a PR to `develop`; local `validate-core` and docs build do not prove remote checks/ruleset integration.
-Preserved note (validity unverified): - [ ] Confirm real host/provider external-access enforcement, production I/O, isolation/TOCTOU behavior, and the Windows case-sensitive-directory fixture; current evidence remains contract/fixture-only.
-Preserved note (validity unverified): - [ ] Verify live model/effort option discovery and application for each provider/surface; current evidence is contract/schema documentation and operator-reported Claude/Codex manual testing, not independent host telemetry.
+Review basis: inventory is `ready` at hash `fb07cb6220b3a73b1db80888222f17cc0e77c9aeb49d4654afa0b176d4450bcc` (144 sources; Markdown, PowerShell, and YAML). MVP coverage was reviewed on 2026-11-20 against the current project context, stack signals, architecture entry points, domain knowledge, conventions, and known risks. The 11 changed sources were reviewed and their workflow, documentation, and router implications are represented in the bank.
+No DDL/SQL migrations, OpenAPI/Swagger specification, or UI component map were detected; phase-2 files are not currently required.
 
 Regenerated by Invoke-MemoryBankInventory.ps1.

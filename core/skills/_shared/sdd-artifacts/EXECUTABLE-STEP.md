@@ -46,7 +46,8 @@ Before editing, check the step against the three questions above.
 
 - If the step passes: execute it.
 - If the step fails: mark it BLOCKED with `plan defect: <what is missing>`, and return to the planner. Do not guess.
-- A business or architecture decision that the step leaves open goes to the operator, once. Style, naming and project patterns are settled from the existing code and recorded in the step.
+- A doubt about business, architecture, scope or behavior that the step leaves open is never decided by the implementer. Mark the step BLOCKED with the question in the blocked report wording (`{{TOOLKIT_ROOT}}/skills/_shared/agents/QUESTIONS.md`, item 5), ask it through the question component, and continue only the steps that do not depend on it. Style, naming and project patterns are settled from the existing code and recorded in the step.
+- Authorized and not blocked: do not wait for a `continue` message. The cadence in `{{GUARDRAILS_PATH}}` section 3 alone decides whether the run stops after the step (under O3 `per_story`, after the story).
 
 ## Example
 

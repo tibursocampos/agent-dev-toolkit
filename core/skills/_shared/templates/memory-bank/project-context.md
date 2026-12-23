@@ -1,6 +1,15 @@
+Language: {{BANK_LANGUAGE}}
+
 # Project context
 
-<!-- BEGIN GENERATED: inventory-summary -->
+## Index
+
+- Responde: product purpose, actors and boundaries of this repository.
+- Ler quando: before planning work that changes scope or adds an external actor.
+- Seções: Inventory summary, Purpose, Actors / users, Boundaries, Links, Notes.
+
+## Inventory summary
+
 _Generated summary placeholders - replace or refresh via `adt-memory-bank`._
 
 | Field | Value |
@@ -8,7 +17,6 @@ _Generated summary placeholders - replace or refresh via `adt-memory-bank`._
 | **Repo** | {{REPO_NAME}} |
 | **Inventory at** | {{GENERATED_AT}} |
 | **Primary stack signals** | {{STACK_SIGNALS}} |
-<!-- END GENERATED: inventory-summary -->
 
 ## Purpose
 

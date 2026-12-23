@@ -36,5 +36,5 @@ When the request explicitly identifies a PLAN, route before stack detection. A s
 
 3. **Fallback mode (if no match found)**:
    - If no major framework structure is detected (e.g., isolated `.html`, `.sh`, `.bat`, `.ps1` files), use the scoped delegation rules in `references/fallback-execution.md`.
-   - Assume the task directly using standard, secure engineering practices as a Senior Developer.
+   - Apply standard, secure engineering practices observed in the repository for style, naming and structure. A business, architecture, scope or behavior doubt is not assumed: stop the affected work and ask it per `{{TOOLKIT_ROOT}}/skills/_shared/agents/QUESTIONS.md`.
    - Proceed to `references/fallback-execution.md`.

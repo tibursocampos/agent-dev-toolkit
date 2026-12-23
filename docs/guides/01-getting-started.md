@@ -137,9 +137,11 @@ That skill classifies the request, asks, and either continues into `adt-orchestr
 | Repository | `$Cwd/features/NNN-slug/...` | `$Cwd/memory-bank/` |
 | Global | Under `classic.path` on the SDD root (outside the consumer git tree) | Same `<path>/memory-bank/` |
 
+`adt-memory-bank` writes that folder in three modes: `create` (missing bank), `refresh` (full update) and `refresh-light` (only what changed since the last baseline). `init` is accepted as an alias of `create`. Each run ends with the coverage gate verdict: `complete`, `partial` or `blocked`. Only `complete` advances the baseline.
+
 Use **portable paths** in artifacts and slash handoffs (e.g. `features/NNN-slug/US01/PRD/...`), not OS absolute paths. In **repository** mode the agent may add `/features/` to `.gitignore` when `features_versioned` is false (default); choose versioned features when you want those trees in git. There is **no** flat `PRD/` or `PLAN/` at the repo root — only under `features/NNN-slug/USnn|TSnn/`. Details: [STORAGE.md](../../core/skills/_shared/sdd-artifacts/STORAGE.md), [domains/core.md](../domains/core.md) § SDD.
 
-After the backlog is approved, deliver writes the PRD and PLAN. Develop runs one PLAN step per gate scope. O3 uses one child per step; direct Classic stops after one by default. A bounded continuous sequence requires explicit authorization and reset/revalidation between steps.
+After the backlog is approved, deliver writes the PRD and PLAN. Develop runs one PLAN step per gate scope. O3 uses one child per step and, by default (`per_story`), stops after each story; direct Classic stops after one step by default. A bounded continuous sequence requires explicit authorization and reset/revalidation between steps.
 
 Small change, one file, when analyze offers the shortcut:
 

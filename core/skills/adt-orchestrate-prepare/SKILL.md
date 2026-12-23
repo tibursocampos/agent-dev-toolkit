@@ -26,7 +26,7 @@ Classic/O1/O2/O3 progress is persisted only in the canonical PLAN execution tabl
 3. Select a sequential or parallel document-preparation approach when that choice materially affects execution. In parallel, assign clear story ownership and respect story dependencies. If specialists are unavailable, continue sequentially in the parent.
 4. For each eligible story, use `adt-sdd-spec` to draft/review/save its PRD, then `adt-sdd-plan` to prepare the executable PLAN. Follow `references/per-story-contracts.md` for initial authoring and material revisions. A checklist is optional. Resolve material questions before planning dependent work.
 5. Reconcile the resulting PRD/PLAN set once for outcomes, interfaces between stories, dependencies, acceptance, risks and validation. Reuse relevant evidence and check only affected content after a correction. Equivalent document wording is an editorial concern.
-6. Present the complete eligible set of implementation PLAN paths for one explicit approval before implementation. State the approved scope and leave dependent stories outside that set until their material blockers are resolved. Editorial corrections preserve approval; revisit only the affected scope after a material change.
+6. Present the complete eligible set of implementation PLAN paths for one explicit approval before implementation, with the O3 cadence options (`references/approval-gates.md`). State the approved scope and leave dependent stories outside that set until their material blockers are resolved. Editorial corrections preserve approval; revisit only the affected scope after a material change.
 7. After approval, hand off the listed PLAN paths to `adt-orchestrate-implement` or direct `adt-sdd-develop`. Preserve external evidence references and scope limits. Do not start implementation here.
 
 ## Resume
@@ -35,11 +35,7 @@ On resume, trust current FEATURE/STORY/PRD/PLAN content first. Consult old CONTI
 
 ## Executable steps (mandatory)
 
-Every step you write, check or execute must be executable by a less capable agent that reads only the step, the files it names and the decisions it cites. Full rule: `{{TOOLKIT_ROOT}}/skills/_shared/sdd-artifacts/EXECUTABLE-STEP.md`.
-- Each step lists exact files (`modify` or `create`), exact symbols (with `path:line` read in this session, or `create`), a code block for each contract it creates or changes, numbered edits, a validation command with its filter, and acceptance IDs.
-- Forbidden in approved steps: `a confirmar`, `TBD`, `se necessário`, `ajustar se`, `conforme adequado`, `decidir`, `escolher`, `etc.`, and a reference to another step's result without its excerpt.
-- Planner: before presenting, check each step with the three questions in that file (files exist or `create`; symbols read or `create`; no forbidden word). Fix each `no` once.
-- Implementer: before editing a step, check it with those three questions. If it fails, mark it BLOCKED with `plan defect: <what is missing>` and return to the planner. Do not guess. Business or architecture decisions go to the operator, once.
+Every step you write, check or execute follows `{{TOOLKIT_ROOT}}/skills/_shared/sdd-artifacts/EXECUTABLE-STEP.md`: required fields, forbidden words, planner self-check and implementer rule. A business, architecture, scope or behavior doubt is never decided by the planner or implementer: ask it per `{{TOOLKIT_ROOT}}/skills/_shared/agents/QUESTIONS.md` and continue only independent work.
 
 ## Must not
 

@@ -12,6 +12,8 @@ The agent uses the host's native question component only when your selected answ
 
 Either way, the flow waits. The question stays open until it is answered. Silence, a timeout, or the end of a turn is not an answer.
 
+On Codex, the question component can close before you answer. The agent waits about a minute and checks again; if you have not answered, it repeats the question as numbered text.
+
 ## How to answer
 
 Answer in your own language. Any of these works:
@@ -59,11 +61,16 @@ The agent uses only the row for its own host. A tool name in this table means th
 |------|-----------|
 | `claude`, `grok`, `zcode` | `AskUserQuestion` |
 | `hermes` | `ask_user` |
-| `cursor`, `antigravity`, `codex`, `copilot`, `opencode`, `openhands` | None. Numbered text questions. |
+| `cursor` | `cursor/ask_question` |
+| `codex` | `request_user_input_async` |
+| `copilot` | Operator-confirmed component; the mechanism name is not recorded. |
+| `antigravity`, `opencode`, `openhands` | None. Numbered text questions. |
 
 ## Who asks
 
 Only the main session asks you questions. Subagents never ask you directly. When a subagent needs an answer, it stops and reports the question in its receipt. The main session then asks you and waits.
+
+A doubt about business, architecture, scope or behavior is never decided by the planner or the implementer. It is asked once through the question component. The question stays `pending` until an answer is processed, and only the work that depends on it stops. Independent work continues. A subagent that cannot decide such a doubt stops and reports `needs-confirm.` in its receipt; the main session relays the question.
 
 ## Free-text questions
 

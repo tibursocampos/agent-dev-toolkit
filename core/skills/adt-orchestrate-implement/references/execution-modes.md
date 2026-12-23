@@ -1,6 +1,6 @@
 ## O3 execution mode
 
-O3 implementation is serial. Dispatch one eligible PLAN step to one child at a time, then reconcile its result before dispatching another. Topology is always serial. Cadence still follows the operator's `step_by_step` or `continuous` choice.
+O3 implementation is serial. Dispatch one eligible PLAN step to one child at a time, then reconcile its result before dispatching another. Topology is always serial. Cadence still follows the operator's choice of `step_by_step`, `per_story`, or `continuous` (`develop-modes.md`).
 
 ### Manual fallback
 

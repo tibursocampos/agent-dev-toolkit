@@ -9,6 +9,7 @@
   ],
   "files": [
     { "source": "scripts/inventory/Invoke-MemoryBankInventory.ps1", "destination": "inventory/Invoke-MemoryBankInventory.ps1", "class": "runtime", "caller": "adt-memory-bank and shared memory-bank inventory contract" },
+    { "source": "scripts/inventory/Test-MemoryBankCoverage.ps1", "destination": "inventory/Test-MemoryBankCoverage.ps1", "class": "runtime", "caller": "adt-memory-bank coverage gate and inventory close" },
     { "source": "scripts/session/Invoke-DevelopSessionGate.ps1", "destination": "session/Invoke-DevelopSessionGate.ps1", "class": "runtime", "caller": "scoped session runtime helper" },
     { "source": "scripts/validation/Invoke-SiblingReadinessGate.ps1", "destination": "validation/Invoke-SiblingReadinessGate.ps1", "class": "runtime", "caller": "shared readiness-severity contract" },
     { "source": "scripts/validation/validate-session-gates.ps1", "destination": "validation/validate-session-gates.ps1", "class": "runtime", "caller": "scoped session runtime helper" },

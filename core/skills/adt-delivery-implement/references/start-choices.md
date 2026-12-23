@@ -12,7 +12,7 @@
 - New branch: agree the name and base; check for name collisions and working-tree conflicts; create it without discarding changes.
 - Cadence (`step_by_step` or `continuous`) and adt-code-review mode (`single` or `multi-angle`): ask ONCE and reuse the recorded choices.
 - Also obtain the base branch and the review focus that the `adt-code-review` skill asks for.
-- Ask the branch, then the cadence and review mode that are not yet recorded, then the base and the focus, in one message and in that order. On an integration branch the branch confirmation comes first and the remaining choices follow once it is answered.
+- Ask the branch, then the cadence and review mode that are not yet recorded, then the base and the focus, in one message and in that order. On an integration branch the branch confirmation comes first and the remaining choices follow once it is answered. Only the code-changing work waits for these answers; read-only work continues (`{{GUARDRAILS_PATH}}` section 1).
 - Base and review focus are recorded with the other choices and reused on later starts; ask again only if the operator changes them or they are missing.
 - Normalize answers: accept a clear affirmative or the localized option in the user's language, per `{{TOOLKIT_ROOT}}/skills/_shared/agents/QUESTIONS.md`.
 - Record the choices and the observed branch in the plan's Operational record (Choices).

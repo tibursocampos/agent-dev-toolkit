@@ -1,73 +1,64 @@
 # inventory → specialist synthesis
 
-Contract id: `inventory-specialist-synthesis`. Load **after** Step 5 inventory and **before** (or as the first pass of) Step 6 scaffold/refresh fills. Applies to `/adt-memory-bank` create | refresh | refresh-light.
+Contract id: `inventory-specialist-synthesis`. Applies to `/adt-memory-bank` create | refresh | refresh-light. It defines what the scan evidence becomes in the bank. Waves, grouping, handoffs, receipts, caps and lifecycle are not repeated here: they are in `references/agent-waves.md`, `RECEIPT.md` and `SPAWN.md`.
 
-For each relevant topic record source, bank destination, evidence, conflict and coverage state. Preserve human text; identify missing, inaccessible, conflicting or truncated sources without claiming full coverage. Read `docs/` without modifying it. Validate relative bank links and attachments; for a global bank describe repository-relative source paths as text. Report refresh-light as partial.
+**Language:** English identifiers and reason codes. Operator chat follows the session language (`LANGUAGE.md`). Portable paths only (`STORAGE.md` § Portable path).
 
-**Language:** English identifiers and reason codes. Operator chat follows session language (`LANGUAGE.md`). Portable paths only (`STORAGE.md` § Portable path).
-
-Companions: `MEMORY-BANK.md`, `SELECTIVE-RETRIEVAL.md`, `_shared/agents/SPAWN.md`, `_shared/agents/ROSTER.md`, `references/inventory-fallback.md`, `references/template-map.md`.
+Companions: `MEMORY-BANK.md`, `SELECTIVE-RETRIEVAL.md`, `references/agent-waves.md`, `references/inventory-fallback.md`, `references/template-map.md`.
 
 ---
 
 ## Purpose
 
-Turn **read-only inventory evidence** into **actionable bank fills** via roster specialists (or thin in-skill synthesis). Inventory alone is not enough — synthesize into MVP / phase-2 bank targets with evidence-backed prose and gaps.
+Turn the scan outputs (`.inventory/modules.json`, `sources.json`, `changes.json`, `run.json`) into evidence-backed bank fills. The scan alone is not enough: every claim of a bank document cites its source in `Fontes`, and every module is either covered by a document or excluded with a reason.
 
 ## Observable flow
 
 ```text
-Step 5 inventory (sources.json v3)
-  → signal map from inventory_summary / stack_hints / curated sources[]
-  → specialist synthesis (spawn ≤4 or thin in-skill)
-  → merge receipts into GENERATED regions + gaps.md (+ phase-2 when BLOCKING)
-  → Step 6 scaffold/refresh completes
-  → Step 7 report (include synthesis roles used)
+Scan (wave 0, parent)        modules.json, sources.json, changes.json, run.json
+Signal map                   which evidence wave and which writers
+Evidence (wave 1)            finding blocks per module group
+Drafting (wave 2)            writer receipts, one writer per document
+Verification (wave 3)        verifier receipts
+Merge (parent)               coverage.json, README.md, gaps.md, tech-stack.json
+Gate and close               references/coverage-gate.md
+Report                       SKILL.md Process 6
 ```
-
-| Stage | Input (selective) | Output |
-|-------|-------------------|--------|
-| Inventory | Script or `inventory-fallback.md` | `.inventory/sources.json` governance fields |
-| Signal map | `status`, `status_reason`, `inventory_hash`, `inventory_summary`, `stack_hints`, capped `sources[]` summaries | Role list + target bank files |
-| Specialist synthesis | Portable `bank_root` + named bank paths + inventory governance + **short** source summaries | Receipts: facts for architecture / domain / risks / phase-2 |
-| Merge | Specialist receipts | GENERATED blocks, `gaps.md` (preserve `BLOCKING:`), phase-2 stubs when relevant |
-
-**Thin trivial:** single obvious stack with no domain/schema/auth signals → synthesize **in-skill** from inventory + README/AGENTS (no Agent). Any multi-file uncertainty, persistence, auth/PII, or architecture ambiguity → spawn specialists.
 
 ## Signal → specialist map
 
-Use **ROSTER** role ids (`ROSTER.md`) — stable toolkit ids only (do **not** invent org-specific names). For this skill, specialists return **bank** receipts (merge into `bank_root`), **not** feature `ANALYSIS/` / `ARCH/` / `SEC/` folders (those remain O1).
+Roles are the stable ids of `ROSTER.md`. Specialists return finding blocks or document receipts; they never write `.inventory/`, `README.md`, `gaps.md`, `coverage.json` or `docs/`.
 
-| Inventory / Prior signal | Specialist (ROSTER id) | Bank targets (selective) |
-|--------------------------|------------------------|--------------------------|
-| Multi-module / brownfield blast radius unclear | `repo-analyst` | `project-context.md`, `architecture.md` (layers), `gaps.md` |
-| Greenfield / no established style / domain boundaries | `architect` | `architecture.md`, `domain-knowledge.md` |
-| Persistence / DDL / migrations / DbContext | `database` | `database-schema.md` (phase 2 **BLOCKING** when DDL cited), `gaps.md` |
-| Auth / secrets / PII / supply-chain tokens | `security` | `known-risks.md`, `gaps.md` (env **names** only) |
-| Stack / lockfile / tooling only (no domain ambiguity) | *(in-skill — no Agent)* | `tech-stack.json`, `conventions.md` GENERATED from `stack_hints` |
+| Signal in the evidence | Role (wave) | Bank targets |
+|------------------------|-------------|--------------|
+| Module groups with code (every mode) | `repo-analyst` (1, drafting in 2) | `project-context.md`, `architecture.md`, `domain-knowledge.md`, topic deep dives |
+| Persistence: DDL, migrations, DbContext, ORM mapping | `database` (1) | `database-schema.md` (phase 2, named by a `BLOCKING:` signal line), `known-risks.md` |
+| Auth, secrets, PII, supply-chain tokens | `security` (1) | `known-risks.md`; environment variable names only |
+| Stack, lockfile or tooling only | parent, in-skill (no child) | `tech-stack.json`; the stack hints passed to the `conventions.md` writer |
+| A material architecture choice found in evidence | returned as `needs-confirm.` | decided by the operator, then written by the owning writer |
 
-Spawn **in parallel** within SPAWN ≤4 cap when independent. Parent stays lean: goals, paths, receipts — **no** app code from specialists. Do **not** spawn `qa_checklist` as an Agent.
+Only the signal lines the scan wrote (`gaps.md`) and the manifests in the group decide which specialist runs. A signal with no matching group creates no child.
 
-## Child prompt contract (actionable)
+## Synthesis rules
 
-Pass **only**:
-
-1. Portable `bank_root` and **named** target file paths (e.g. `memory-bank/architecture.md`)
-2. Inventory governance: `status`, `status_reason`, `inventory_hash`, `inventory_summary`
-3. Cap of curated `sources[]` path+summary lines (prefer ≤20; never entire tree)
-4. Mode: `create` | `refresh` | `refresh-light` (refresh-light → GENERATED/`tech-stack.json` only)
-
-Receipt (en-US): role, target paths, ≤5 bullets of evidenced facts, open gaps (`BLOCKING:` when Prior already has DDL/OpenAPI/UI map). Parent merges; specialists **must not** Write app/test source.
+1. Every claim has a `Fontes` entry: a repository path and its `hash12`. A claim without a source is removed or stated as a gap.
+2. Human text that the template does not own is preserved. A writer rewrites template-owned sections only (`MEMORY-BANK.md` rule 5).
+3. A claim the code contradicts is corrected from the code. The parent logs it as `- [ ] Conflict: ...` under `## Conflicts` in `gaps.md` (`MEMORY-BANK.md` rule 10).
+4. Missing, inaccessible, conflicting or truncated sources are named as gaps. No document claims full coverage it did not establish; such a document is `unverified` with its reason.
+5. `docs/` is read-only. Each topic in `docs/` maps to one bank document or to a linked deep dive under `bank_root`.
+6. Relative bank links and attachments are validated. For a global bank, repository-relative source paths appear as text.
+7. A phase 2 file is written when its signal line names it. A `BLOCKING:` line written by a person is never checked, edited or removed by the skill.
+8. Refresh-light synthesizes only the affected sections of the scope documents (`references/mode-refresh-light.md`). A light run is complete only when its gate exits `0`, and it covers the change set, not the whole bank.
 
 ## Selective retrieval
 
 | Do | Do not |
 |----|--------|
-| Cite portable paths + short summaries | Dump entire `memory-bank/` into skill or specialist prompts |
-| Read named bank files needed for the merge | Paste full `sources.json` bodies into parent/child chat |
-| Point to `SELECTIVE-RETRIEVAL.md` | Wholesale external corpus dump into refs |
+| Cite portable paths and short summaries | Dump the entire `memory-bank/` into a skill or child prompt |
+| Read the named bank files needed for the merge | Paste full `sources.json` or `modules.json` bodies into parent or child chat |
+| Point to `SELECTIVE-RETRIEVAL.md` | Put a wholesale external corpus into a reference |
 
-Normative: `SELECTIVE-RETRIEVAL.md` rule `SR-NO-FULL-DUMP`. Smoke: `Assert-CoreContracts.ps1` (SelectiveRetrieval section) when in-scope.
+Normative: `SELECTIVE-RETRIEVAL.md` rule `SR-NO-FULL-DUMP`.
 
 ## Skip D — explicit
 
@@ -79,29 +70,29 @@ This skill **must not** introduce or invoke:
 | **External spec-tool** constitution / skill trees | OOS; not a second SoT |
 | **External spec-tool constitution** / installers | Credits may mention inspiration; **do not** run that tool or adopt its constitution |
 
-Also forbidden: inventing `adt-framework-upgrade`, org-only prefixed names, or new skill folders for synthesis.
+Also forbidden: inventing org-only prefixed names, or new skill folders for synthesis.
 
 ## STOP / reason codes
 
 | Code | When |
 |------|------|
-| `inventory_not_ready` | `status` = `not-ready` — surface `status_reason` before synthesis fills |
-| `synthesis_skip_d_violation` | Prompt/diff would add tracker mutate or external spec-tool constitution |
-| `synthesis_full_dump` | Child/parent prompt would dump integral bank or full PRD |
-| `synthesis_app_write` | Specialist attempted app/test source Write |
+| `inventory_not_ready` | `status` = `not-ready`: surface `status_reason` before any fill |
+| `synthesis_skip_d_violation` | Prompt or diff would add tracker mutate or an external spec-tool constitution |
+| `synthesis_full_dump` | A child or parent prompt would dump the integral bank or a full PRD |
+| `synthesis_app_write` | A specialist attempted to write application or test source |
 
 ## Skill wiring
 
-| Consumer | When to load |
-|----------|----------------|
-| `adt-memory-bank` | After Step 5; before/with Step 6 fills |
-| Orchestrated Delivery Step 0 | Parent may cite this contract when create/refresh runs under init |
-| O1 / O3 | Consume bank selectively after init — do **not** re-run full synthesis unless stale gate says refresh |
+| Consumer | When it loads this contract |
+|----------|-----------------------------|
+| `adt-memory-bank` | Create, refresh and refresh-light, from wave 0 onward |
+| `adt-delivery-implement` | Step 4 calls `adt-memory-bank` with `plan_approved=true` in mode `refresh`; these rules apply inside that run |
+| Orchestrated Delivery O1 and O3 | Consume the bank selectively after a bank run. They do not re-run synthesis unless the gate asks for a refresh |
 
 ## Must not
 
-- Skip synthesis when inventory signals domain/schema/auth ambiguity (thin-trivial only)
-- Dump integral `memory-bank/` or paste full PRD into prompts
-- tracker mutate, external spec-tool constitution (Skip D / REQ-013)
-- Write application or test source; place bank under `features/NNN-slug/`
-- Create a parallel clarify/init skill folder
+- Skip evidence when the scan shows domain, schema or auth signals (no thin-trivial exception for those)
+- Dump the integral `memory-bank/` or paste a full PRD into prompts
+- Add tracker mutate or an external spec-tool constitution (Skip D)
+- Write application or test source, or place the bank under `features/NNN-slug/`
+- Create a parallel clarify or bootstrap skill folder for synthesis

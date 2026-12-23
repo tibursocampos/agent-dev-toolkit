@@ -54,15 +54,30 @@ These are consumer-specific output contracts, not one shared wire format. Name t
 | Consumer | Contract | Validation owner |
 |----------|----------|-------------------|
 | `developer-child` (`adt-*-developer` implementation) | Reduced object exactly `{ files[], testsSummary }`; MUST omit `planPath` and `step`. Build is omitted from per-step results; testsSummary states what ran or that validation was deferred. | Calling stack skill validates changed paths and requested checks; missing, malformed, out-of-scope, or contradictory receipt cannot succeed. |
+| `adt-memory-bank` writer (`developer-child` as document writer) | Writer receipt in the schema below. Covers only the bank files of its handoff; no `planPath` or `step`. | Parent checks `files[]` against the handoff, checks each `coverage[]` entry, resolves the `hash12` values, then runs the coverage gate. |
+| `adt-memory-bank` evidence collector (`repo-analyst`, `database`, `security`) | Finding blocks, as the finding specialist row. Each block names its target bank document in `section`. No document prose. | Parent checks that evidence paths lie in the group scope; the blocks feed the writers only. |
 | `shell-runner` (bounded command execution) | Command receipt: exact scoped commands, exit results, portable evidence path, and next action. `SKIPPED` is not `PASS`. | Parent validates against authorized command scope; applicable build is assigned at US close only. |
 | Finding specialist (`repo-analyst`, `architect`, `security`, `database`) | Finding blocks follow `adt-refine-story/references/finding-format.md`: severity `B`, `I`, or `MINOR`, finding type, section, portable evidence or `no-evidence`, and labeled recommendation. These severity labels remain finding/readiness vocabulary; they are not relay `status`. | Parent validates scoped evidence/artifact and applicable confirmation gate. |
-| Optional O3 verifier | `{ verifierStatus: pass|fail|skip, findings[], reqCoverage[] }`; it is read-only and does not return implementer build/tests fields unless it is explicitly quoting the implementer input. | Parent compares it to the step acceptance; it is not an evidence validator or PLAN-state authority. |
+| Optional O3 verifier; memory-bank verifier (wave 3) | `{ verifierStatus: pass|fail|skip, findings[], reqCoverage[] }`; it is read-only and does not return implementer build/tests fields unless it is explicitly quoting the implementer input. For memory-bank, each finding names document, section, claim and source path, and `reqCoverage[]` lists the documents checked. | Parent compares it to the step acceptance; for memory-bank, parent sends `fail` findings to the writer before the gate. It is not an evidence validator or PLAN-state authority. |
 | O3 implementer relay (`adt-sdd-develop`) | The canonical allowlist above. `step` is a positive integer in producer JSON; parent accepts integer or `S<n>` alias only after normalization. | Parent checks assignment scope, changed paths, PLAN acceptance, and relevant validation before reconciliation. |
 
 The finding, verifier, command, reduced developer-child, and O3 relay receipts
 are distinct contracts. An Agent's terminal outcome (`done`, `blocked`, or
 `failed`) is execution state, not a substitute for any receipt schema. Finding
 specialists must not wrap their finding blocks in the O3 relay allowlist.
+
+#### Memory-bank writer receipt
+
+```text
+{ status: done|blocked|failed, files[], coverage[]: {path,state,reason,sources[]}, needs-confirm.[] }
+```
+
+- `files[]`: bank-relative paths of the bank files written, each inside the owned paths of the handoff.
+- `coverage[]`: one entry per owned document. `state` is `reviewed`, `not-applicable` or `unverified`; `reason` is required for the last two; `sources[]` lists repository paths only. The child sends no hash; the parent resolves `hash12` from `modules.json` or `sources.json`.
+- `needs-confirm.[]`: questions for the parent. A claim the code contradicted and the writer corrected is reported as `conflict: <section> <claim>`, so the parent logs the Conflicts line.
+- `status: done` needs a `coverage[]` entry for every owned document. `blocked` and `failed` leave owned documents `unverified` with the receipt reason. `done` is eligible only after the parent's checks pass.
+- Validation owner: the parent checks `files[]` against the handoff, checks each `coverage[]` entry, then runs the coverage gate. The receipt never replaces the gate.
+- Compatibility: this schema is for the memory-bank writer only. The developer-child reduced receipt `{ files[], testsSummary }` for stack developers is unchanged.
 
 ### Severity mapping (preserve vocabularies)
 
@@ -142,7 +157,7 @@ Use alone on a line when the pass cannot proceed:
 
 | Token | Meaning |
 |-------|---------|
-| `needs-confirm.` | User must approve scope/path before continue |
+| `needs-confirm.` | User must approve scope/path before continue, or decide a business, architecture, scope or behavior doubt the child cannot decide (the parent asks it per `QUESTIONS.md`) |
 | `too-big.` | Scope exceeds one specialist pass; split stories or ask parent |
 | `No match.` | No relevant finding in scoped files |
 

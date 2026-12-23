@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repo": "agent-dev-toolkit",
-  "generated_at": "2026-11-20T16:26:13.4871755Z",
+  "generated_at": "2026-12-22T03:22:24.7792451Z",
   "languages": [
     "powershell",
     "markdown",
@@ -33,13 +33,13 @@
       "docs-site/requirements-docs.txt"
     ],
     "notes": [
-      "Inventory summary: 144 source(s); stack: markdown, powershell; inventory status is ready.",
+      "Inventory summary: 142 source(s); stack: markdown, powershell; inventory status is not-ready (source_drift; see .inventory/sources.json).",
       "PowerShell 5.1+ on Windows or pwsh 7+; non-Windows workflows use pwsh 7+.",
       "The toolkit runtime is PowerShell and agent-neutral Markdown/policy; YAML is used for GitHub Actions configuration.",
       "MkDocs Material and mkdocs-static-i18n are limited to docs-site; install through docs-site/requirements-docs.txt.",
       "Validation is PowerShell assertions and fixture smokes; validate-core.ps1 is the local core suite.",
       "The registry contains 10 host adapters and the canonical skills catalog contains 50 invocable skills (catalog parity checked during feature 032).",
-      "The inventory recorded 40 validation assertion scripts. The catalog describes Classic SDD, Orchestrated Delivery, and ADT Delivery as distinct paths; sidecars and generic document diagnostics are not universal delivery gates. Canonical agent prompts declare role-specific outputs; Caveman does not compress required deliverables or receipt fields.",
+      "The inventory recorded 41 validation assertion scripts (`scripts/validation/Assert-*.ps1`, `assert_script_count`). The catalog describes Classic SDD, Orchestrated Delivery, and ADT Delivery as distinct paths; sidecars and generic document diagnostics are not universal delivery gates. Canonical agent prompts declare role-specific outputs; Caveman does not compress required deliverables or receipt fields.",
       "No SQL schema, OpenAPI/Swagger specification, or UI component map was detected in the reviewed inventory."
     ]
   }

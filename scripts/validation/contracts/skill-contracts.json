@@ -494,17 +494,355 @@
       ]
     },
     {
-      "id": "adt-sdd-develop-bank-docs-handoff-ask",
+      "id": "adt-sdd-develop-closeout-bank-offer",
       "skill": "adt-sdd-develop",
       "files": [
         "references/optional-flows.md"
       ],
       "mustContain": [
-        "memory-bank",
-        "QUESTIONS.md",
+        "step-6-memory-bank-offer.md",
+        "asks no memory-bank or documentation question"
+      ],
+      "mustNotContain": [
+        "refresh-light",
+        "Posso atualizar o memory-bank"
+      ]
+    },
+    {
+      "id": "commit-silent-on-bank-offer",
+      "skill": "adt-commit",
+      "files": [
+        "SKILL.md",
+        "references/inspect-changes.md",
+        "references/must-not.md"
+      ],
+      "match": "any-file",
+      "mustContain": [
+        "Do not ask about memory bank"
+      ],
+      "mustNotContain": [
+        "step-6-memory-bank-offer.md",
+        "sim / pular"
+      ]
+    },
+    {
+      "id": "developer-common-step-6-bank-offer",
+      "skill": "_shared/developer-common",
+      "files": [
+        "step-6-memory-bank-offer.md"
+      ],
+      "mustContain": [
+        "Never use `refresh-light`",
+        "offer_confirmed=true",
         "`confirm`",
         "`skip`",
-        "document"
+        "Children never ask",
+        "bank_root"
+      ]
+    },
+    {
+      "id": "developer-common-step-7-bank-offer",
+      "skill": "_shared/developer-common",
+      "files": [
+        "step-7-checklist.md"
+      ],
+      "mustContain": [
+        "step-6-memory-bank-offer.md"
+      ]
+    },
+    {
+      "id": "adt-memory-bank-offer-exception",
+      "skill": "adt-memory-bank",
+      "files": [
+        "SKILL.md"
+      ],
+      "mustContain": [
+        "offer_confirmed",
+        "step-6-memory-bank-offer.md",
+        "Skip confirm-before-write, except the `offer_confirmed` path"
+      ]
+    },
+    {
+      "id": "memory-bank-contract-offer-row",
+      "skill": "_shared/sdd-artifacts",
+      "files": [
+        "MEMORY-BANK.md"
+      ],
+      "mustContain": [
+        "step-6-memory-bank-offer.md",
+        "never `refresh-light` in that offer"
+      ]
+    },
+    {
+      "id": "adt-memory-bank-mode-files",
+      "skill": "adt-memory-bank",
+      "files": [
+        "references/mode-create.md",
+        "references/mode-refresh.md",
+        "references/mode-refresh-light.md",
+        "references/coverage-gate.md"
+      ],
+      "mustContain": [
+        "Test-MemoryBankCoverage"
+      ]
+    },
+    {
+      "id": "adt-memory-bank-mode-sections",
+      "skill": "adt-memory-bank",
+      "files": [
+        "references/mode-create.md",
+        "references/mode-refresh.md",
+        "references/mode-refresh-light.md"
+      ],
+      "mustContain": [
+        "## When",
+        "## Refuses",
+        "## Evaluates",
+        "## Reads",
+        "## Touches",
+        "## Gate",
+        "## Baseline",
+        "## Steps",
+        "## Agents"
+      ]
+    },
+    {
+      "id": "adt-memory-bank-skill-modes-and-gate",
+      "skill": "adt-memory-bank",
+      "files": [
+        "SKILL.md"
+      ],
+      "mustContain": [
+        "{{TOOLKIT_ROOT}}/skills/adt-memory-bank/references/mode-create.md",
+        "{{TOOLKIT_ROOT}}/skills/adt-memory-bank/references/mode-refresh.md",
+        "{{TOOLKIT_ROOT}}/skills/adt-memory-bank/references/mode-refresh-light.md",
+        "{{TOOLKIT_ROOT}}/skills/adt-memory-bank/references/coverage-gate.md",
+        "Test-MemoryBankCoverage",
+        "## Lazy-load",
+        "**Never by default:**",
+        "`init` is accepted as an alias of `create`"
+      ],
+      "mustNotContain": [
+        "Step 0",
+        "Step N",
+        "representative",
+        "core/skills/"
+      ]
+    },
+    {
+      "id": "adt-memory-bank-agents-contract",
+      "skill": "adt-memory-bank",
+      "files": [
+        "SKILL.md"
+      ],
+      "mustContain": [
+        "SUBAGENT-MODEL",
+        "SPAWN",
+        "references/agent-waves.md",
+        "plan_approved=true",
+        "Plan-approved path"
+      ]
+    },
+    {
+      "id": "adt-memory-bank-contract-no-retired-triggers",
+      "skill": "_shared/sdd-artifacts",
+      "files": [
+        "MEMORY-BANK.md"
+      ],
+      "mustContain": [
+        "Test-MemoryBankCoverage",
+        "coverage.json",
+        "## Healthy bank (single definition)",
+        "## Stale and not-ready reasons"
+      ],
+      "mustNotContain": [
+        "Step 0",
+        "Step N",
+        "representative"
+      ]
+    },
+    {
+      "id": "adt-delivery-implement-one-refresh-no-offer",
+      "skill": "adt-delivery-implement",
+      "files": [
+        "SKILL.md"
+      ],
+      "mustContain": [
+        "in mode `refresh`",
+        "Do not offer a redundant bank refresh"
+      ],
+      "mustNotContain": [
+        "step-6-memory-bank-offer.md"
+      ]
+    },
+    {
+      "id": "bank-offer-pointer-adt-sdd-develop",
+      "skill": "adt-sdd-develop",
+      "files": [
+        "SKILL.md"
+      ],
+      "mustContain": [
+        "step-6-memory-bank-offer.md"
+      ]
+    },
+    {
+      "id": "bank-offer-pointer-adt-orchestrate-implement",
+      "skill": "adt-orchestrate-implement",
+      "files": [
+        "SKILL.md"
+      ],
+      "mustContain": [
+        "step-6-memory-bank-offer.md"
+      ]
+    },
+    {
+      "id": "bank-offer-pointer-adt-developer",
+      "skill": "adt-developer",
+      "files": [
+        "SKILL.md"
+      ],
+      "mustContain": [
+        "step-6-memory-bank-offer.md"
+      ]
+    },
+    {
+      "id": "bank-offer-pointer-adt-angular-developer",
+      "skill": "adt-angular-developer",
+      "files": [
+        "SKILL.md"
+      ],
+      "mustContain": [
+        "step-6-memory-bank-offer.md"
+      ]
+    },
+    {
+      "id": "bank-offer-pointer-adt-arduino-developer",
+      "skill": "adt-arduino-developer",
+      "files": [
+        "SKILL.md"
+      ],
+      "mustContain": [
+        "step-6-memory-bank-offer.md"
+      ]
+    },
+    {
+      "id": "bank-offer-pointer-adt-blazor-developer",
+      "skill": "adt-blazor-developer",
+      "files": [
+        "SKILL.md"
+      ],
+      "mustContain": [
+        "step-6-memory-bank-offer.md"
+      ]
+    },
+    {
+      "id": "bank-offer-pointer-adt-blip-plugin-developer",
+      "skill": "adt-blip-plugin-developer",
+      "files": [
+        "SKILL.md"
+      ],
+      "mustContain": [
+        "step-6-memory-bank-offer.md"
+      ]
+    },
+    {
+      "id": "bank-offer-pointer-adt-dotnet-developer",
+      "skill": "adt-dotnet-developer",
+      "files": [
+        "SKILL.md"
+      ],
+      "mustContain": [
+        "step-6-memory-bank-offer.md"
+      ]
+    },
+    {
+      "id": "bank-offer-pointer-adt-electron-developer",
+      "skill": "adt-electron-developer",
+      "files": [
+        "SKILL.md"
+      ],
+      "mustContain": [
+        "step-6-memory-bank-offer.md"
+      ]
+    },
+    {
+      "id": "bank-offer-pointer-adt-esp-idf-developer",
+      "skill": "adt-esp-idf-developer",
+      "files": [
+        "SKILL.md"
+      ],
+      "mustContain": [
+        "step-6-memory-bank-offer.md"
+      ]
+    },
+    {
+      "id": "bank-offer-pointer-adt-java-developer",
+      "skill": "adt-java-developer",
+      "files": [
+        "SKILL.md"
+      ],
+      "mustContain": [
+        "step-6-memory-bank-offer.md"
+      ]
+    },
+    {
+      "id": "bank-offer-pointer-adt-javascript-developer",
+      "skill": "adt-javascript-developer",
+      "files": [
+        "SKILL.md"
+      ],
+      "mustContain": [
+        "step-6-memory-bank-offer.md"
+      ]
+    },
+    {
+      "id": "bank-offer-pointer-adt-micropython-developer",
+      "skill": "adt-micropython-developer",
+      "files": [
+        "SKILL.md"
+      ],
+      "mustContain": [
+        "step-6-memory-bank-offer.md"
+      ]
+    },
+    {
+      "id": "bank-offer-pointer-adt-python-developer",
+      "skill": "adt-python-developer",
+      "files": [
+        "SKILL.md"
+      ],
+      "mustContain": [
+        "step-6-memory-bank-offer.md"
+      ]
+    },
+    {
+      "id": "bank-offer-pointer-adt-react-developer",
+      "skill": "adt-react-developer",
+      "files": [
+        "SKILL.md"
+      ],
+      "mustContain": [
+        "step-6-memory-bank-offer.md"
+      ]
+    },
+    {
+      "id": "bank-offer-pointer-adt-react-native-developer",
+      "skill": "adt-react-native-developer",
+      "files": [
+        "SKILL.md"
+      ],
+      "mustContain": [
+        "step-6-memory-bank-offer.md"
+      ]
+    },
+    {
+      "id": "bank-offer-pointer-adt-vue-developer",
+      "skill": "adt-vue-developer",
+      "files": [
+        "SKILL.md"
+      ],
+      "mustContain": [
+        "step-6-memory-bank-offer.md"
       ]
     },
     {
@@ -863,6 +1201,18 @@
       ]
     },
     {
+      "id": "o3-pacing-three-cadences",
+      "skill": "adt-orchestrate-implement",
+      "files": [
+        "SKILL.md"
+      ],
+      "mustContain": [
+        "step_by_step",
+        "per_story",
+        "continuous"
+      ]
+    },
+    {
       "id": "forma-a-spec-no-memory-bank-required",
       "skill": "adt-sdd-spec",
       "files": [
@@ -1028,6 +1378,14 @@
     }
   ],
   "mustExistPaths": [
+    {
+      "id": "Should_ExistMemoryBankAgents_When_SkillLoaded",
+      "path": "core/skills/adt-memory-bank/references/agent-waves.md"
+    },
+    {
+      "id": "Should_ExistBankOfferStep_When_DeveloperCommonLoaded",
+      "path": "core/skills/_shared/developer-common/step-6-memory-bank-offer.md"
+    },
     {
       "id": "Should_FindArchitecturePrinciples_When_PackDensified",
       "path": "core/skills/_shared/code-guidelines/principles/architecture-selection.md"

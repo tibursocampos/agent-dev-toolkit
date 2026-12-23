@@ -7,19 +7,19 @@ Resolve `Invoke-MemoryBankInventory.ps1` in this order — **do not** Glob only 
 3. Optional synced copy under the install root **if present**
 4. Only then this fallback
 
-When the script is found (create / refresh / refresh-light):
+When the script is found, the mode file runs it (`-Action create`, `refresh` or `refresh-light`), then the coverage gate and close. Example for a refresh:
 
 ```powershell
 pwsh -NoProfile -File "{{TOOLKIT_ROOT}}/scripts/inventory/Invoke-MemoryBankInventory.ps1" -RepoPath "<consumer>" -BankPath "<bank_root>" -AllowCreateInventory -Action refresh
 ```
 
-Use `-Action refresh-light` for O3 Step N; default `inventory` for create-only scans. Exit `0` = `ready`; exit `2` = `not-ready` (read reason from `sources.json`).
-
-`ready` describes inventory integrity, not semantic documentation coverage. Discover relevant documentation under `docs/` read-only; report exclusions and truncation and never modify or remove sources. Preserve human bank content and report conflicts; full synthesis records evidence and destination for each topic, while refresh-light reports partial coverage.
+Exit `0` = `ready`; exit `2` = `not-ready` (read `status_reason` from `sources.json`). Neither exit is a crash.
 
 ---
 
-## Manual inventory fallback (STRICT — script unreachable only)
+## Fallback without the script (STRICT — script unreachable only)
+
+**A run that uses this fallback cannot be `complete`.** The gate needs `run.json`, `modules.json` and `coverage.json` for the run, and only the scan writes the first two. Report the run as `blocked` (reason: scripts unavailable), do not run close, and leave `baseline.json` as it is. Bank documents may still be written from evidence; say so in the report.
 
 **NEVER** recursive whole-repo inventory. Cap curated sources; `files` is **INVALID**.
 
@@ -49,13 +49,15 @@ Write `sources.json` as:
 ### Cap / bloated reset
 
 - Soft cap: **200** source paths.
-- If existing `sources.json` has **> 200** paths (or looks like a full-tree dump): drift is compared against the **full** prior snapshot first, then **RESET** to curated allowlist discovery only; set `status_reason` to note `bloated_reset: existing source count exceeded 200; reset to curated discovery`. A changed or missing kept source (`source_drift`) makes the run `not-ready`; a reset with no drift stays `ready`. A prior `sources.json` that is empty, `null`, or has no non-empty `sources` array is `not-ready` with `prior_snapshot_invalid`.
+- If existing `sources.json` has **> 200** paths (or looks like a full-tree dump): reset to curated allowlist discovery only and set `status_reason` to note `bloated_reset: existing source count exceeded 200; reset to curated discovery`. The reset does not change the status.
+- A prior `sources.json` that is empty, `null`, or has no non-empty `sources` array is `not-ready` with `prior_snapshot_invalid`.
 - When existing count ≤ 200 and uses `sources`: re-hash those paths **plus** curated discovery (do not follow `..`).
+- This fallback does not compute `changes.json`, so it cannot report pending changes. Changes are a scan output only.
 
 ### Other writes
 
-1. `gaps.md` — preserve human notes and any line containing `BLOCKING:`; remove obsolete generated checklist stubs. Do not create generic unchecked items or infer gaps from absent phase-2 signals. Synthesis marks its own actionable gaps with `<!-- bank-gap:generated -->` and reconciles only marked lines on full refresh, preserving unmarked notes and all BLOCKING lines.
-2. Append `refresh-history.jsonl`.
-3. Surface `status` / `status_reason` / `inventory_hash` / `inventory_summary` in the skill report.
+1. `gaps.md` — keep `## Notes` text and every `- [ ] BLOCKING:` line (never check, edit or remove one); remove legacy checklist stubs only; keep Conflicts and Open gaps lines unless their record no longer exists in the repository (`MEMORY-BANK.md` rule 11). Do not create generic unchecked items or infer gaps from absent phase-2 signals.
+2. Append `refresh-history.jsonl` (`action` = `inventory`).
+3. Surface `status` / `status_reason` / `inventory_hash` / `inventory_summary` in the skill report, with the verdict `blocked`.
 
 Still **write only** under `<bank_root>/.inventory/` (resolved via `STORAGE.md`).

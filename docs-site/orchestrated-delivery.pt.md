@@ -24,7 +24,7 @@ Memory Bank, CONTINUITY, CHANGE, TASKS e arquivos auxiliares de especialistas s�
 
 O PLAN é a única fonte persistida de progresso da implementação. O1, O2 e O3 são donos de uma tabela contextual no chat cada. Chamadas internas de spec/plan/develop não exibem uma tabela concorrente. O [guia de arquitetura](architecture.pt.md) descreve os contratos compartilhados do toolkit e suas relações.
 
-O3 usa ritmo `step_by_step` ou `continuous`, mas a implementação continua serial: um passo do PLAN por filho. Confira o resultado e atualize o PLAN antes do próximo despacho. Flags de SESSION e claims não são pré-requisitos. Na retomada, use o PLAN persistido e inspecione trabalho parcial; não repita passo concluído apenas por falta de recibo ou flag de sessão.
+O3 segue o ritmo `per_story` (padrão), `step_by_step` ou `continuous`; `per_story` executa o PLAN de uma story e depois para com resumo e uma resposta `continue` para seguir. A implementação continua serial: um passo do PLAN por filho. Confira o resultado e atualize o PLAN antes do próximo despacho. Flags de SESSION e claims não são pré-requisitos. Na retomada, use o PLAN persistido e inspecione trabalho parcial; não repita passo concluído apenas por falta de recibo ou flag de sessão.
 
 ## Fechamento
 

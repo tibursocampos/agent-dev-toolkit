@@ -64,7 +64,7 @@ Default feature path. Detail: [sessions/01-orchestrated-delivery.md](sessions/01
 | Skill | Purpose |
 |-------|---------|
 | `adt-epic-planner` | Optional discovery for a multi-feature initiative; creates a navigable `EPIC.md` |
-| `adt-memory-bank` | Create/refresh repo `memory-bank/` (Step 0, and refresh-light after code) |
+| `adt-memory-bank` | Create, refresh or refresh-light repo `memory-bank/`; the coverage gate reports `complete`, `partial` or `blocked`; `init` is an alias of `create` |
 | `adt-orchestrate-analyze` | Proportional triage and targeted specialists; no backlog approval or mandatory sidecars |
 | `adt-orchestrate-prepare` | Prepare PRD + PLAN per selected story; one approval for the explicitly listed complete PLAN set |
 | `adt-orchestrate-implement` | Serial PLAN-step queue via `adt-sdd-develop`, reconciling each result before next dispatch |

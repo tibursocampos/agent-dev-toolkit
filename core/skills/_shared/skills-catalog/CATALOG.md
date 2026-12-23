@@ -6,7 +6,7 @@ Lean skill map for agents after install. **Do not invent skills** — only names
 
 Installed path (after sync): `{{TOOLKIT_ROOT}}/skills/_shared/skills-catalog/CATALOG.md`
 
-Total: **52** kebab skills.
+Total: **50** kebab skills.
 
 ## Tracks
 
@@ -41,7 +41,7 @@ Total: **52** kebab skills.
 | Skill | Id / phrases | Purpose |
 |-------|--------------|---------|
 | `adt-epic-planner` | `adt-epic-planner` | Discover a multi-feature initiative and persist one navigable `EPIC.md`; optional context for O1 |
-| `adt-memory-bank` | `adt-memory-bank` | Create/refresh `memory-bank/` at repo or global root (Step 0; never under `features/NNN-slug/`) |
+| `adt-memory-bank` | `adt-memory-bank` | Create, refresh or refresh-light `memory-bank/` at repo or global root (`init` is an alias of `create`; coverage gate verdict; never under `features/NNN-slug/`) |
 | `adt-orchestrate-analyze` | `adt-orchestrate-analyze` | Proportional triage, targeted specialist analysis, and justified backlog structure |
 | `adt-orchestrate-prepare` | `adt-orchestrate-prepare` | Prepare PRD + PLAN per selected story; one approval for the complete listed PLAN set |
 | `adt-orchestrate-implement` | `adt-orchestrate-implement` | Serial PLAN-step queue via `adt-sdd-develop`; reconcile each result before dispatch |
@@ -136,7 +136,7 @@ Every skill flow ends its current invocation with one explicit outcome and the n
 | `done` | The requested scope and its acceptance conditions are complete. | Report the result and give the exact eligible handoff, if one exists. |
 | `blocked` | A required dependency, input, approval, or user decision is missing. | Name what is missing and the action that can resolve it; keep dependent work stopped. |
 | `failed` | An attempted operation or validation failed. | Report the observed cause and a bounded recovery action; do not repeat the same transition automatically. |
-| `open_question` | A material question awaits the user. | Ask one clear question and wait. Silence, timeout, or end of turn leaves the flow blocked. |
+| `open_question` | A material question awaits the user. | Ask one clear question. Only the work that depends on it stays blocked; silence, timeout, or end of turn is not an answer. A terminal `open_question` means a question in state `pending` in `{{TOOLKIT_ROOT}}/skills/_shared/agents/QUESTIONS.md`. |
 
 Do not treat an unanswered question, unchanged retry, repeated prompt, or handoff suggestion as completion or authorization. Resume only after new input or changed evidence satisfies the recorded next-action condition; then revalidate the affected gates before proceeding. Each flow's existing Outcome, Handoff, report, or stop instructions must name its applicable condition and next action; a flow with no further transition ends with its completed result. These labels describe skill-flow control, not provider APIs or runtime classifier states.
 
