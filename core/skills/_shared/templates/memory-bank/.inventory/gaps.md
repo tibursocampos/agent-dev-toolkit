@@ -19,4 +19,4 @@ Add `- [ ] BLOCKING: <reason>` here only when the bank must be treated as stale 
 ## Notes
 
 Gaps are regenerable under `.inventory/`. Prefer gitignoring `.inventory/` in the consumer.
-Phase 2 signals seen at scaffold: OpenAPI/Swagger {{OPENAPI_HINT}}; EF/Prisma/SQL migrations {{DB_HINT}}; design system / UI kit {{UI_HINT}}. Absent signals are not gaps.
+Phase 2 signals seen at scaffold: OpenAPI/Swagger {{OPENAPI_HINT}}; database access {{DB_HINT}}; design system / UI kit {{UI_HINT}}. Absent signals are not gaps.

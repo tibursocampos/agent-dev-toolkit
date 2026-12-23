@@ -574,6 +574,94 @@
       ]
     },
     {
+      "id": "adt-memory-bank-mode-files",
+      "skill": "adt-memory-bank",
+      "files": [
+        "references/mode-create.md",
+        "references/mode-refresh.md",
+        "references/mode-refresh-light.md",
+        "references/coverage-gate.md"
+      ],
+      "mustContain": [
+        "Test-MemoryBankCoverage"
+      ]
+    },
+    {
+      "id": "adt-memory-bank-mode-sections",
+      "skill": "adt-memory-bank",
+      "files": [
+        "references/mode-create.md",
+        "references/mode-refresh.md",
+        "references/mode-refresh-light.md"
+      ],
+      "mustContain": [
+        "## When",
+        "## Refuses",
+        "## Evaluates",
+        "## Reads",
+        "## Touches",
+        "## Gate",
+        "## Baseline",
+        "## Steps",
+        "## Agents"
+      ]
+    },
+    {
+      "id": "adt-memory-bank-skill-modes-and-gate",
+      "skill": "adt-memory-bank",
+      "files": [
+        "SKILL.md"
+      ],
+      "mustContain": [
+        "{{TOOLKIT_ROOT}}/skills/adt-memory-bank/references/mode-create.md",
+        "{{TOOLKIT_ROOT}}/skills/adt-memory-bank/references/mode-refresh.md",
+        "{{TOOLKIT_ROOT}}/skills/adt-memory-bank/references/mode-refresh-light.md",
+        "{{TOOLKIT_ROOT}}/skills/adt-memory-bank/references/coverage-gate.md",
+        "Test-MemoryBankCoverage",
+        "## Lazy-load",
+        "**Never by default:**",
+        "`init` is accepted as an alias of `create`"
+      ],
+      "mustNotContain": [
+        "Step 0",
+        "Step N",
+        "representative",
+        "core/skills/"
+      ]
+    },
+    {
+      "id": "adt-memory-bank-agents-contract",
+      "skill": "adt-memory-bank",
+      "files": [
+        "SKILL.md"
+      ],
+      "mustContain": [
+        "SUBAGENT-MODEL",
+        "SPAWN",
+        "references/agent-waves.md",
+        "plan_approved=true",
+        "Plan-approved path"
+      ]
+    },
+    {
+      "id": "adt-memory-bank-contract-no-retired-triggers",
+      "skill": "_shared/sdd-artifacts",
+      "files": [
+        "MEMORY-BANK.md"
+      ],
+      "mustContain": [
+        "Test-MemoryBankCoverage",
+        "coverage.json",
+        "## Healthy bank (single definition)",
+        "## Stale and not-ready reasons"
+      ],
+      "mustNotContain": [
+        "Step 0",
+        "Step N",
+        "representative"
+      ]
+    },
+    {
       "id": "adt-delivery-implement-one-refresh-no-offer",
       "skill": "adt-delivery-implement",
       "files": [
@@ -1113,6 +1201,18 @@
       ]
     },
     {
+      "id": "o3-pacing-three-cadences",
+      "skill": "adt-orchestrate-implement",
+      "files": [
+        "SKILL.md"
+      ],
+      "mustContain": [
+        "step_by_step",
+        "per_story",
+        "continuous"
+      ]
+    },
+    {
       "id": "forma-a-spec-no-memory-bank-required",
       "skill": "adt-sdd-spec",
       "files": [
@@ -1278,6 +1378,10 @@
     }
   ],
   "mustExistPaths": [
+    {
+      "id": "Should_ExistMemoryBankAgents_When_SkillLoaded",
+      "path": "core/skills/adt-memory-bank/references/agent-waves.md"
+    },
     {
       "id": "Should_ExistBankOfferStep_When_DeveloperCommonLoaded",
       "path": "core/skills/_shared/developer-common/step-6-memory-bank-offer.md"

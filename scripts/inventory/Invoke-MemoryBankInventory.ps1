@@ -10,6 +10,8 @@
   Exit 0 = ready; exit 2 = not-ready (TE01). Path escape / no sources / incomplete hash /
   unreadable prior sources.json / prior entry without sha256 => not-ready.
   Preserves gap notes and BLOCKING lines and appends refresh-history.jsonl.
+  Writes .inventory/modules.json: module map with repo-relative paths and sha256 only (no file content).
+  create, refresh and refresh-light also write .inventory/run.json (run id and modules hash) for the coverage gate.
 
   Writes ONLY under <bank_root>/.inventory/ — never modifies application source files.
 
@@ -23,7 +25,14 @@
   Required when .inventory/ does not yet exist under BankPath.
 
 .PARAMETER Action
-  Logged in refresh-history.jsonl (inventory | refresh | refresh-light). Default: inventory.
+  Logged in refresh-history.jsonl (inventory | create | refresh | refresh-light). Default: inventory.
+  close runs the coverage gate for -Mode and, only when it exits 0, advances baseline.json, empties changes.json and sets last_full_review for create and refresh.
+
+.PARAMETER Mode
+  Coverage gate mode used by close (create | refresh | refresh-light). Default: refresh.
+
+.PARAMETER CoverageGatePath
+  Test-only override of the coverage gate script. Default: Test-MemoryBankCoverage.ps1 beside this script.
 
 .EXAMPLE
   .\scripts\inventory\Invoke-MemoryBankInventory.ps1 -RepoPath . -BankPath .\memory-bank -AllowCreateInventory
@@ -33,8 +42,11 @@ param(
     [string] $RepoPath,
     [string] $BankPath,
     [switch] $AllowCreateInventory,
-    [ValidateSet('inventory', 'refresh', 'refresh-light')]
-    [string] $Action = 'inventory'
+    [ValidateSet('inventory', 'create', 'refresh', 'refresh-light', 'close')]
+    [string] $Action = 'inventory',
+    [ValidateSet('create', 'refresh', 'refresh-light')]
+    [string] $Mode,
+    [string] $CoverageGatePath
 )
 
 Set-StrictMode -Version Latest
@@ -80,8 +92,25 @@ $script:InventoryReasonUnreadablePrior = 'sources_unreadable: existing sources.j
 $script:InventoryReasonBloatedReset = 'bloated_reset: existing source count exceeded {0}; reset to curated discovery'
 $script:InventoryReasonPriorSnapshotInvalid = 'prior_snapshot_invalid: sources.json has no non-empty sources array; prior baseline cannot anchor source drift'
 $script:InventoryReasonReparsePoint = 'path_reparse_point: source path is or passes through a reparse point; not read'
-$script:InventoryReasonPendingDrift = 'source_drift_pending: unchecked drift BLOCKING line in gaps.md; review and check off'
-$script:InventoryDriftBlockingPattern = '^\s*-\s+\[ \]\s+BLOCKING: source drift detected'
+$script:InventoryReasonPendingChanges = 'pending_changes: {0} change(s) since baseline; close with an approved coverage gate to clear'
+$script:InventoryReasonHumanBlocking = 'human_blocking: {0} unchecked BLOCKING line(s) in gaps.md'
+$script:InventoryReasonMissingDocument = 'missing_document: {0} required by a detected signal and not written yet'
+$script:InventoryReasonStaleLockfile = 'stale_lockfile: lockfile changed against baseline or newer than previous snapshot: {0}'
+$script:InventoryReasonStaleAge = 'stale_age: baseline older than {0} day(s); refresh and close'
+$script:InventoryReasonCoverageGateMissing = 'coverage_gate_missing: coverage gate script not found: {0}'
+$script:InventoryReasonCoverageGateNotPassed = 'coverage_gate_not_passed: coverage gate exit {0}; baseline not advanced'
+$script:InventoryReasonBaselineUnreadable = 'baseline_unreadable: baseline.json could not be parsed; pending changes cannot be computed'
+$script:InventoryDriftLinePattern = '^\s*-\s+\[[ xX]\]\s+BLOCKING: source drift detected'
+$script:InventoryPhase2LinePattern = '^\s*-\s+\[[ xX]\]\s+BLOCKING: (api-contracts|database-schema|component-catalog)\.md required \(signal: .*\)\s*$'
+$script:InventoryUncheckedBlockingPattern = '^\s*-\s+\[ \]\s+BLOCKING:'
+$script:CoverageGateFileName = 'Test-MemoryBankCoverage.ps1'
+$script:BaselineFileName = 'baseline.json'
+$script:ChangesFileName = 'changes.json'
+$script:StaleLockfileNames = @(
+    'package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lockb',
+    'Directory.Packages.props', 'packages.lock.json', 'Cargo.lock', 'poetry.lock',
+    'uv.lock', 'go.sum', 'Gemfile.lock', 'composer.lock'
+)
 $script:InventorySummaryNonMarkdown = '[non-markdown: content summary omitted]'
 $script:InventoryMaxMergedSources = 200
 $script:Sha256HexPattern = '^[a-f0-9]{64}$'
@@ -141,7 +170,7 @@ $script:GapsTemplate = @'
 
 - Responde: open uncertainties, conflicts and blocking items of this bank.
 - Ler quando: before a refresh and before trusting a bank document.
-- Secoes: Blocking, Conflicts, Open gaps, Notes.
+- Secoes: Blocking, Phase 2 / rich contracts, Conflicts, Open gaps, Notes.
 
 The inventory cannot verify documentation coverage. Record evidence-based unresolved gaps below.
 Unchecked BLOCKING entries require review; checked entries remain as history.
@@ -149,6 +178,14 @@ Unchecked BLOCKING entries require review; checked entries remain as history.
 ## Blocking
 
 <<BLOCKING>>
+
+## Phase 2 / rich contracts
+
+Signals detected in the repository. A BLOCKING line is written under Blocking until the matching file exists.
+
+- [ ] api-contracts (OpenAPI/Swagger detected: <<OPENAPI>>)
+- [ ] database-schema (database access detected: <<DATABASE>>)
+- [ ] component-catalog (design system / large UI kit detected: <<UI>>)
 
 ## Conflicts
 
@@ -419,12 +456,7 @@ function Get-DefaultInventoryRelativePaths {
         Add-InventoryPathIfExists -Set $paths -RepoRoot $RepoRoot -RelativePath $name -PathEscapeHits $PathEscapeHits
     }
 
-    $lockfileNames = @(
-        'package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lockb',
-        'Directory.Packages.props', 'packages.lock.json', 'Cargo.lock', 'poetry.lock',
-        'uv.lock', 'go.sum', 'Gemfile.lock', 'composer.lock'
-    )
-    foreach ($name in $lockfileNames) {
+    foreach ($name in $script:StaleLockfileNames) {
         Add-InventoryPathIfExists -Set $paths -RepoRoot $RepoRoot -RelativePath $name -PathEscapeHits $PathEscapeHits
     }
 
@@ -503,6 +535,320 @@ function Get-DefaultInventoryRelativePaths {
     $ordered = [string[]]@($paths)
     [Array]::Sort($ordered, [StringComparer]::Ordinal)
     return $ordered
+}
+
+$script:ModulesSchemaVersion = 1
+$script:ModulesFileName = 'modules.json'
+$script:RunFileName = 'run.json'
+$script:RunSchemaVersion = 1
+$script:ModuleKindOther = 'other'
+$script:ModuleKindPriority = @('dotnet', 'node', 'python', 'go', 'rust', 'java')
+$script:ModuleExcludedDirectoryNames = @('.git', 'node_modules', 'bin', 'obj', 'dist', 'vendor')
+$script:ModuleManifestKinds = @{
+    'package.json'     = 'node'
+    'pyproject.toml'   = 'python'
+    'go.mod'           = 'go'
+    'Cargo.toml'       = 'rust'
+    'pom.xml'          = 'java'
+    'build.gradle'     = 'java'
+    'build.gradle.kts' = 'java'
+}
+
+function Invoke-GitCommandCapture {
+    param(
+        [Parameter(Mandatory = $true)][string] $RepoRoot,
+        [Parameter(Mandatory = $true)][string] $Arguments
+    )
+
+    $startInfo = [System.Diagnostics.ProcessStartInfo]::new()
+    $startInfo.FileName = 'git'
+    $startInfo.Arguments = ('-C "{0}" {1}' -f $RepoRoot, $Arguments)
+    $startInfo.UseShellExecute = $false
+    $startInfo.RedirectStandardOutput = $true
+    $startInfo.RedirectStandardError = $true
+    $startInfo.CreateNoWindow = $true
+
+    $process = [System.Diagnostics.Process]::Start($startInfo)
+    try {
+        $buffer = [System.IO.MemoryStream]::new()
+        $process.StandardOutput.BaseStream.CopyTo($buffer)
+        [void]$process.StandardError.ReadToEnd()
+        $process.WaitForExit()
+        return [pscustomobject]@{
+            ExitCode = $process.ExitCode
+            Output   = [System.Text.Encoding]::UTF8.GetString($buffer.ToArray())
+        }
+    }
+    finally {
+        $process.Dispose()
+    }
+}
+
+function Get-GitWorkTreeFilePaths {
+    param([Parameter(Mandatory = $true)][string] $RepoRoot)
+
+    try {
+        $inside = Invoke-GitCommandCapture -RepoRoot $RepoRoot -Arguments 'rev-parse --is-inside-work-tree'
+        if ($inside.ExitCode -ne 0 -or $inside.Output.Trim() -ne 'true') { return $null }
+        $prefix = Invoke-GitCommandCapture -RepoRoot $RepoRoot -Arguments 'rev-parse --show-prefix'
+        if ($prefix.ExitCode -ne 0 -or $prefix.Output.Trim() -ne '') { return $null }
+        $listing = Invoke-GitCommandCapture -RepoRoot $RepoRoot -Arguments 'ls-files -co --exclude-standard -z'
+        if ($listing.ExitCode -ne 0) { return $null }
+    }
+    catch {
+        return $null
+    }
+
+    $paths = [string[]]@($listing.Output.Split([char]0) | Where-Object { $_ -ne '' })
+    return [pscustomobject]@{ Paths = $paths }
+}
+
+function Get-WalkedRepositoryFilePaths {
+    param(
+        [Parameter(Mandatory = $true)][string] $RepoRoot,
+        [System.Collections.Generic.List[string]] $ReparseHits = $null
+    )
+
+    $rootFull = [System.IO.Path]::GetFullPath($RepoRoot).TrimEnd('\', '/')
+    $found = [System.Collections.Generic.List[string]]::new()
+    $pending = [System.Collections.Generic.Stack[string]]::new()
+    $pending.Push($rootFull)
+    while ($pending.Count -gt 0) {
+        $directory = $pending.Pop()
+        foreach ($item in @(Get-ChildItem -LiteralPath $directory -Force -ErrorAction Stop)) {
+            if ($item.Name -eq '.git') { continue }
+            if ($item.PSIsContainer -and ($script:ModuleExcludedDirectoryNames -contains $item.Name)) { continue }
+            $relative = $item.FullName.Substring($rootFull.Length + 1).Replace('\', '/')
+            if (($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) {
+                if ($null -ne $ReparseHits) { $ReparseHits.Add($relative) }
+                continue
+            }
+            if ($item.PSIsContainer) { $pending.Push($item.FullName); continue }
+            $found.Add($relative)
+        }
+    }
+
+    return @($found)
+}
+
+function Test-InventoryPathChainHasReparsePoint {
+    param(
+        [Parameter(Mandatory = $true)][string] $RepoRoot,
+        [Parameter(Mandatory = $true)][string] $RelativePath,
+        [Parameter()][hashtable] $Cache
+    )
+
+    $current = [System.IO.Path]::GetFullPath($RepoRoot).TrimEnd('\', '/')
+    foreach ($segment in @($RelativePath.Split('/'))) {
+        $current = [System.IO.Path]::Combine($current, $segment)
+        if (-not $Cache.ContainsKey($current)) {
+            $isReparse = $false
+            try {
+                $attributes = [System.IO.File]::GetAttributes($current)
+                $isReparse = (($attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0)
+            }
+            catch {
+                $isReparse = $false
+            }
+            $Cache[$current] = $isReparse
+        }
+        if ($Cache[$current]) { return $true }
+    }
+    return $false
+}
+
+function Test-RelativePathUnderPrefix {
+    param(
+        [Parameter(Mandatory = $true)][string] $RelativePath,
+        [AllowEmptyString()][string] $Prefix = ''
+    )
+
+    if ([string]::IsNullOrEmpty($Prefix)) { return $false }
+    return ($RelativePath -eq $Prefix -or $RelativePath.StartsWith($Prefix + '/', [System.StringComparison]::OrdinalIgnoreCase))
+}
+
+function Get-RepositoryFileList {
+    param(
+        [Parameter(Mandatory = $true)][string] $RepoRoot,
+        [AllowEmptyString()][string] $ExcludeRelativePrefix = '',
+        [System.Collections.Generic.List[string]] $ReparseHits = $null
+    )
+
+    $files = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    $gitListing = Get-GitWorkTreeFilePaths -RepoRoot $RepoRoot
+    if ($null -ne $gitListing) {
+        $reparseCache = @{}
+        foreach ($candidate in @($gitListing.Paths)) {
+            $path = $candidate.Replace('\', '/')
+            if (Test-RelativePathUnderPrefix -RelativePath $path -Prefix $ExcludeRelativePrefix) { continue }
+            if (Test-InventoryPathChainHasReparsePoint -RepoRoot $RepoRoot -RelativePath $path -Cache $reparseCache) {
+                if ($null -ne $ReparseHits) { $ReparseHits.Add($path) }
+                continue
+            }
+            if (-not [System.IO.File]::Exists((Resolve-InventorySourceFullPath -RepoRoot $RepoRoot -RelativePath $path))) { continue }
+            [void]$files.Add($path)
+        }
+    }
+    else {
+        foreach ($path in @(Get-WalkedRepositoryFilePaths -RepoRoot $RepoRoot -ReparseHits $ReparseHits)) {
+            if (Test-RelativePathUnderPrefix -RelativePath $path -Prefix $ExcludeRelativePrefix) { continue }
+            [void]$files.Add($path)
+        }
+    }
+
+    $ordered = [string[]]@($files)
+    [Array]::Sort($ordered, [StringComparer]::Ordinal)
+    return $ordered
+}
+
+function Get-ModuleKindFromManifestName {
+    param([Parameter(Mandatory = $true)][string] $FileName)
+
+    if ($FileName -like '*.csproj') { return 'dotnet' }
+    if ($script:ModuleManifestKinds.ContainsKey($FileName)) { return [string]$script:ModuleManifestKinds[$FileName] }
+    return $null
+}
+
+function Get-ModuleKindRank {
+    param([Parameter(Mandatory = $true)][string] $Kind)
+
+    $index = [array]::IndexOf($script:ModuleKindPriority, $Kind)
+    if ($index -lt 0) { return $script:ModuleKindPriority.Count }
+    return $index
+}
+
+function Get-RepositoryParentDirectory {
+    param([Parameter(Mandatory = $true)][string] $RelativePath)
+
+    $index = $RelativePath.LastIndexOf('/')
+    if ($index -lt 0) { return '' }
+    return $RelativePath.Substring(0, $index)
+}
+
+function Get-ModuleFallbackKey {
+    param([AllowEmptyString()][string] $DirectoryPath)
+
+    if ([string]::IsNullOrEmpty($DirectoryPath)) { return '' }
+    $segments = @($DirectoryPath.Split('/'))
+    if ($segments.Count -ge 2) { return ($segments[0] + '/' + $segments[1]) }
+    return $segments[0]
+}
+
+function Find-ModuleAncestorKey {
+    param(
+        [AllowEmptyString()][string] $DirectoryPath,
+        [Parameter(Mandatory = $true)][hashtable] $ManifestKindByDirectory
+    )
+
+    $current = $DirectoryPath
+    while ($true) {
+        if ($ManifestKindByDirectory.ContainsKey($current)) { return $current }
+        if ($current -eq '') { return $null }
+        $current = Get-RepositoryParentDirectory -RelativePath $current
+    }
+}
+
+function Get-ModuleTreeHash {
+    param([Parameter(Mandatory = $true)][AllowEmptyCollection()][object[]] $Files)
+
+    $lines = [string[]]@($Files | ForEach-Object { '{0}:{1}' -f [string]$_.path, [string]$_.hash })
+    [Array]::Sort($lines, [StringComparer]::Ordinal)
+    $bytes = [System.Text.Encoding]::UTF8.GetBytes([string]::Join("`n", $lines))
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $hashBytes = $sha.ComputeHash($bytes)
+    }
+    finally {
+        $sha.Dispose()
+    }
+    return -join ($hashBytes | ForEach-Object { $_.ToString('x2') })
+}
+
+function Get-ModulesFingerprint {
+    param([AllowNull()][object[]] $Modules)
+
+    $lines = [string[]]@($Modules | ForEach-Object { '{0}:{1}' -f [string]$_.id, [string]$_.tree_hash })
+    [Array]::Sort($lines, [StringComparer]::Ordinal)
+    $bytes = [System.Text.Encoding]::UTF8.GetBytes([string]::Join("`n", $lines))
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $hashBytes = $sha.ComputeHash($bytes)
+    }
+    finally {
+        $sha.Dispose()
+    }
+    return -join ($hashBytes | ForEach-Object { $_.ToString('x2') })
+}
+
+function Get-ModuleMap {
+    param(
+        [Parameter(Mandatory = $true)][string] $RepoRoot,
+        [AllowEmptyCollection()][string[]] $RelativePaths,
+        [hashtable] $HashByPath,
+        [System.Collections.Generic.List[string]] $HashFailures
+    )
+
+    $manifestKindByDirectory = @{}
+    foreach ($path in @($RelativePaths)) {
+        $fileName = $path.Substring($path.LastIndexOf('/') + 1)
+        $kind = Get-ModuleKindFromManifestName -FileName $fileName
+        if ($null -eq $kind) { continue }
+        $directory = Get-RepositoryParentDirectory -RelativePath $path
+        if (-not $manifestKindByDirectory.ContainsKey($directory) -or (Get-ModuleKindRank -Kind $kind) -lt (Get-ModuleKindRank -Kind $manifestKindByDirectory[$directory])) {
+            $manifestKindByDirectory[$directory] = $kind
+        }
+    }
+
+    $groupPaths = @{}
+    $groupKind = @{}
+    foreach ($path in @($RelativePaths)) {
+        $directory = Get-RepositoryParentDirectory -RelativePath $path
+        $key = Find-ModuleAncestorKey -DirectoryPath $directory -ManifestKindByDirectory $manifestKindByDirectory
+        if ($null -ne $key) {
+            $kind = [string]$manifestKindByDirectory[$key]
+        }
+        else {
+            $key = Get-ModuleFallbackKey -DirectoryPath $directory
+            $kind = $script:ModuleKindOther
+        }
+        if (-not $groupPaths.ContainsKey($key)) {
+            $groupPaths[$key] = [System.Collections.Generic.List[string]]::new()
+            $groupKind[$key] = $kind
+        }
+        $groupPaths[$key].Add($path)
+    }
+
+    $modules = [System.Collections.Generic.List[object]]::new()
+    $keys = [string[]]@($groupPaths.Keys)
+    [Array]::Sort($keys, [StringComparer]::Ordinal)
+    foreach ($key in $keys) {
+        $paths = [string[]]@($groupPaths[$key])
+        [Array]::Sort($paths, [StringComparer]::Ordinal)
+        $files = [System.Collections.Generic.List[object]]::new()
+        foreach ($path in $paths) {
+            try {
+                $hash = Get-FileSha256Hex -LiteralPath (Resolve-InventorySourceFullPath -RepoRoot $RepoRoot -RelativePath $path)
+            }
+            catch {
+                [void]$HashFailures.Add($path)
+                continue
+            }
+            $HashByPath[$path] = $hash
+            $files.Add([ordered]@{ path = $path; hash = $hash })
+        }
+        if ($files.Count -eq 0) { continue }
+        $fileArray = [object[]]$files.ToArray()
+        $moduleId = $key
+        if ($key -eq '') { $moduleId = '.' }
+        $modules.Add([ordered]@{
+                id        = $moduleId
+                kind      = $groupKind[$key]
+                tree_hash = (Get-ModuleTreeHash -Files $fileArray)
+                files     = $fileArray
+            })
+    }
+
+    return [object[]]$modules.ToArray()
 }
 
 function Get-InventoryAggregateHash {
@@ -655,71 +1001,194 @@ function Get-StackHintsFromPaths {
     return @($hints | Sort-Object)
 }
 
-function Test-OpenApiSignal {
+$script:OpenApiSpecFileNamePattern = '(?i)^(openapi|swagger).*\.(ya?ml|json)$'
+$script:SignalManifestLeafPattern = '(?i)^(.+\.csproj|Directory\.Packages\.props|package\.json|pom\.xml|build\.gradle(\.kts)?|requirements\.txt|pyproject\.toml)$'
+$script:ApiContractSignalSpec = @{
+    NuGet       = '(?i)<Package(?:Reference|Version)\b[^>]*?\b(?:Include|Update)\s*=\s*"(?:(?:Swashbuckle|NSwag)\.[\w.]+|Microsoft\.AspNetCore\.OpenApi)"'
+    Maven       = '<artifactId>\s*springdoc-openapi[\w.-]*\s*</artifactId>'
+    Gradle      = 'org\.springdoc:springdoc-openapi[\w.-]*(?=[:''"])'
+    NpmNames    = @('@nestjs/swagger', 'swagger-ui-express', 'swagger-jsdoc')
+    PythonNames = @('fastapi')
+}
+$script:DatabaseSignalSpec = @{
+    NuGet       = '(?i)<Package(?:Reference|Version)\b[^>]*?\b(?:Include|Update)\s*=\s*"(?:(?:Microsoft\.EntityFrameworkCore|Npgsql|Microsoft\.Data\.SqlClient|MongoDB\.Driver)(?:\.[\w.]+)?|Dapper)"'
+    Maven       = '<artifactId>\s*(?:spring-boot-starter-data-jpa|hibernate-core)\s*</artifactId>'
+    Gradle      = '(?:org\.springframework\.boot:spring-boot-starter-data-jpa|org\.hibernate(?:\.orm)?:hibernate-core)(?=[:''"])'
+    NpmNames    = @('typeorm', 'sequelize', 'mongoose', 'pg', 'prisma', '@prisma/client')
+    PythonNames = @('sqlalchemy')
+}
+
+function Select-SignalCandidatePaths {
+    param(
+        [Parameter(Mandatory = $true)]
+        [AllowEmptyCollection()]
+        [string[]] $RepositoryFiles,
+        [AllowEmptyString()][string] $ExcludePrefix = ''
+    )
+
+    $candidates = [System.Collections.Generic.List[string]]::new()
+    foreach ($path in @($RepositoryFiles)) {
+        if (Test-RelativePathUnderPrefix -RelativePath $path -Prefix $ExcludePrefix) { continue }
+        $directorySegments = @($path.Split('/') | Select-Object -SkipLast 1)
+        $excluded = $false
+        foreach ($segment in $directorySegments) {
+            if ($script:ModuleExcludedDirectoryNames -contains $segment) {
+                $excluded = $true
+                break
+            }
+        }
+        if (-not $excluded) { $candidates.Add($path) }
+    }
+    return @($candidates)
+}
+
+function Read-SignalSourceText {
+    param(
+        [Parameter(Mandatory = $true)][string] $RepoRoot,
+        [Parameter(Mandatory = $true)][string] $RelativePath
+    )
+
+    $full = Resolve-InventorySourceFullPath -RepoRoot $RepoRoot -RelativePath $RelativePath
+    if (-not [System.IO.File]::Exists($full)) { return $null }
+    try {
+        return [System.IO.File]::ReadAllText($full, [System.Text.Encoding]::UTF8)
+    }
+    catch {
+        return $null
+    }
+}
+
+function Get-PackageJsonDependencyNames {
+    param([AllowEmptyString()][string] $Text)
+
+    $names = [System.Collections.Generic.List[string]]::new()
+    try {
+        $package = $Text | ConvertFrom-Json
+    }
+    catch {
+        return @()
+    }
+    if ($null -eq $package) { return @() }
+
+    foreach ($section in @('dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies')) {
+        if (-not ($package.PSObject.Properties.Name -contains $section)) { continue }
+        $bucket = $package.$section
+        if ($null -eq $bucket) { continue }
+        foreach ($name in @($bucket.PSObject.Properties.Name)) {
+            $names.Add([string]$name)
+        }
+    }
+    return @($names)
+}
+
+function Get-PythonRequirementPattern {
+    param([Parameter(Mandatory = $true)][string[]] $Names)
+
+    $alternatives = @($Names | ForEach-Object { [regex]::Escape($_) }) -join '|'
+    return ('(?im)(?:^[ \t]*|["''])(?:{0})(?:\[[^\]\r\n]*\])?[ \t]*(?:[<>=!~;#,\]]|$)' -f $alternatives)
+}
+
+function Test-ManifestDeclaresSignal {
+    param(
+        [Parameter(Mandatory = $true)][string] $Leaf,
+        [Parameter(Mandatory = $true)][AllowEmptyString()][string] $Text,
+        [Parameter(Mandatory = $true)][hashtable] $Spec
+    )
+
+    if ($Leaf -like '*.csproj' -or $Leaf -ieq 'Directory.Packages.props') {
+        return ($Text -match $Spec.NuGet)
+    }
+    if ($Leaf -ieq 'package.json') {
+        $declared = @(Get-PackageJsonDependencyNames -Text $Text)
+        return (@($declared | Where-Object { $Spec.NpmNames -contains $_ }).Count -gt 0)
+    }
+    if ($Leaf -ieq 'pom.xml') {
+        return ($Text -match $Spec.Maven)
+    }
+    if ($Leaf -like 'build.gradle*') {
+        return ($Text -match $Spec.Gradle)
+    }
+    if ($Leaf -ieq 'requirements.txt' -or $Leaf -ieq 'pyproject.toml') {
+        return ($Text -match (Get-PythonRequirementPattern -Names $Spec.PythonNames))
+    }
+    return $false
+}
+
+function Get-DependencySignalPath {
+    param(
+        [Parameter(Mandatory = $true)][string] $RepoRoot,
+        [Parameter(Mandatory = $true)][AllowEmptyCollection()][string[]] $Candidates,
+        [Parameter(Mandatory = $true)][hashtable] $Spec
+    )
+
+    foreach ($path in @($Candidates)) {
+        $leaf = $path.Substring($path.LastIndexOf('/') + 1)
+        if ($leaf -notmatch $script:SignalManifestLeafPattern) { continue }
+        $text = Read-SignalSourceText -RepoRoot $RepoRoot -RelativePath $path
+        if ($null -eq $text) { continue }
+        if (Test-ManifestDeclaresSignal -Leaf $leaf -Text $text -Spec $Spec) { return $path }
+    }
+    return $null
+}
+
+function Get-OpenApiSignalPath {
     param(
         [Parameter(Mandatory = $true)][string] $RepoRoot,
         [Parameter(Mandatory = $true)]
         [AllowEmptyCollection()]
-        [string[]] $RelativePaths
+        [string[]] $RepositoryFiles,
+        [AllowEmptyString()][string] $ExcludePrefix = ''
     )
 
-    foreach ($path in $RelativePaths) {
-        if ($path -match '(?i)(openapi|swagger).*\.(ya?ml|json)$') {
-            return $true
-        }
+    $candidates = @(Select-SignalCandidatePaths -RepositoryFiles $RepositoryFiles -ExcludePrefix $ExcludePrefix)
+    foreach ($path in $candidates) {
+        $leaf = $path.Substring($path.LastIndexOf('/') + 1)
+        if ($leaf -match $script:OpenApiSpecFileNamePattern) { return $path }
     }
 
-    $searchRoots = @(
-        (Join-Path $RepoRoot 'docs'),
-        (Join-Path $RepoRoot 'api'),
-        $RepoRoot
+    return (Get-DependencySignalPath -RepoRoot $RepoRoot -Candidates $candidates -Spec $script:ApiContractSignalSpec)
+}
+
+function Get-DatabaseMigrationSignalPath {
+    param(
+        [Parameter(Mandatory = $true)][string] $RepoRoot,
+        [Parameter(Mandatory = $true)]
+        [AllowEmptyCollection()]
+        [string[]] $RepositoryFiles,
+        [AllowEmptyString()][string] $ExcludePrefix = ''
     )
-    foreach ($root in $searchRoots) {
-        if (-not (Test-Path -LiteralPath $root)) {
-            continue
-        }
 
-        $hits = @(Get-ChildItem -LiteralPath $root -Recurse -File -ErrorAction SilentlyContinue |
-            Where-Object { $_.Name -match '(?i)^(openapi|swagger).*\.(ya?ml|json)$' })
-        if ($hits.Count -gt 0) {
-            return $true
+    $candidates = @(Select-SignalCandidatePaths -RepositoryFiles $RepositoryFiles -ExcludePrefix $ExcludePrefix)
+    foreach ($path in $candidates) {
+        if ($path -match '(?i)(^|/)Migrations/.+\.cs$' -or
+            $path -match '(?i)(^|/)migrations/.+\.sql$' -or
+            $path -match '(?i)(^|/)schema\.prisma$') {
+            return $path
         }
     }
 
-    return $false
-}
-
-function Test-DatabaseMigrationSignal {
-    param([Parameter(Mandatory = $true)][string] $RepoRoot)
-
-    $patterns = @('**/Migrations/*.cs', '**/migrations/*.sql', '**/prisma/schema.prisma')
-    foreach ($pattern in $patterns) {
-        $hits = @(Get-ChildItem -LiteralPath $RepoRoot -Recurse -File -Filter '*' -ErrorAction SilentlyContinue |
-            Where-Object {
-                $_.FullName -match '(?i)(\\|/)Migrations(\\|/).+\.cs$' -or
-                $_.FullName -match '(?i)(\\|/)migrations(\\|/).+\.sql$' -or
-                $_.Name -eq 'schema.prisma'
-            })
-        if ($hits.Count -gt 0) {
-            return $true
-        }
+    foreach ($path in $candidates) {
+        if ($path -notmatch '(?i)\.sql$') { continue }
+        $text = Read-SignalSourceText -RepoRoot $RepoRoot -RelativePath $path
+        if ($null -ne $text -and $text -match '(?i)\bCREATE\s+TABLE\b') { return $path }
     }
 
-    return $false
+    return (Get-DependencySignalPath -RepoRoot $RepoRoot -Candidates $candidates -Spec $script:DatabaseSignalSpec)
 }
 
-function Test-UiKitSignal {
+function Get-UiKitSignalPath {
     param([Parameter(Mandatory = $true)][string] $RepoRoot)
 
     $pkgPath = Join-Path $RepoRoot 'package.json'
     if (-not (Test-Path -LiteralPath $pkgPath)) {
-        return $false
+        return $null
     }
 
     try {
         $pkg = Get-Content -LiteralPath $pkgPath -Raw -Encoding UTF8 | ConvertFrom-Json
         $depNames = @()
         foreach ($prop in @('dependencies', 'devDependencies')) {
+            if (-not ($pkg.PSObject.Properties.Name -contains $prop)) { continue }
             $bucket = $pkg.$prop
             if ($null -ne $bucket) {
                 $depNames += @($bucket.PSObject.Properties.Name)
@@ -729,15 +1198,124 @@ function Test-UiKitSignal {
         $uiMarkers = @('react', '@mui/material', 'antd', '@angular/core', 'vue', 'storybook', 'tailwindcss')
         foreach ($marker in $uiMarkers) {
             if ($depNames -contains $marker) {
-                return $true
+                return 'package.json'
             }
         }
     }
     catch {
-        return $false
+        return $null
     }
 
-    return $false
+    return $null
+}
+
+function Read-InventoryJsonOrNull {
+    param([Parameter(Mandatory = $true)][string] $Path)
+
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return $null }
+    try {
+        return (Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json)
+    }
+    catch {
+        return $null
+    }
+}
+
+function ConvertTo-InventoryUtcDateTime {
+    param([AllowNull()] $Value)
+
+    if ($null -eq $Value) { return $null }
+    if ($Value -is [datetime]) {
+        if ($Value.Kind -eq [System.DateTimeKind]::Local) { return $Value.ToUniversalTime() }
+        return [datetime]::SpecifyKind($Value, [System.DateTimeKind]::Utc)
+    }
+    $text = [string]$Value
+    if ([string]::IsNullOrWhiteSpace($text)) { return $null }
+    try {
+        return [datetime]::Parse($text, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::AdjustToUniversal)
+    }
+    catch {
+        return $null
+    }
+}
+
+function Get-InventoryPropertyValue {
+    param(
+        [AllowNull()] $Object,
+        [Parameter(Mandatory = $true)][string] $Name
+    )
+
+    if ($null -eq $Object) { return $null }
+    $value = $null
+    if ($Object -is [System.Collections.IDictionary]) {
+        if (-not $Object.Contains($Name)) { return $null }
+        $value = $Object[$Name]
+    }
+    elseif ($Object.PSObject.Properties.Name -contains $Name) {
+        $value = $Object.$Name
+    }
+    else {
+        return $null
+    }
+    if ($value -is [System.Array]) { return ,$value }
+    return $value
+}
+
+function Get-ModuleFileHashMap {
+    param([AllowNull()][object[]] $Modules)
+
+    $map = [System.Collections.Generic.Dictionary[string, string]]::new([StringComparer]::Ordinal)
+    foreach ($module in @($Modules)) {
+        $files = Get-InventoryPropertyValue -Object $module -Name 'files'
+        foreach ($file in @($files)) {
+            $path = Get-InventoryPropertyValue -Object $file -Name 'path'
+            $hash = Get-InventoryPropertyValue -Object $file -Name 'hash'
+            if ($null -eq $path -or $null -eq $hash) { continue }
+            $map[[string]$path] = [string]$hash
+        }
+    }
+    return ,$map
+}
+
+function Test-StaleLockfilePath {
+    param([Parameter(Mandatory = $true)][string] $RelativePath)
+
+    $leaf = $RelativePath.Substring($RelativePath.LastIndexOf('/') + 1)
+    if ($leaf -like '*.sln') { return $true }
+    return ($script:StaleLockfileNames -contains $leaf)
+}
+
+function Get-ModuleMapChanges {
+    param(
+        [AllowNull()][object[]] $CurrentModules,
+        [AllowNull()][object[]] $BaselineModules
+    )
+
+    $current = Get-ModuleFileHashMap -Modules $CurrentModules
+    $baseline = Get-ModuleFileHashMap -Modules $BaselineModules
+    $added = [System.Collections.Generic.List[string]]::new()
+    $changed = [System.Collections.Generic.List[string]]::new()
+    $removed = [System.Collections.Generic.List[string]]::new()
+    foreach ($path in $current.Keys) {
+        if (-not $baseline.ContainsKey($path)) {
+            $added.Add($path)
+        }
+        elseif ($baseline[$path] -cne $current[$path]) {
+            $changed.Add($path)
+        }
+    }
+    foreach ($path in $baseline.Keys) {
+        if (-not $current.ContainsKey($path)) { $removed.Add($path) }
+    }
+
+    $sortedAdded = [string[]]@($added); [Array]::Sort($sortedAdded, [StringComparer]::Ordinal)
+    $sortedChanged = [string[]]@($changed); [Array]::Sort($sortedChanged, [StringComparer]::Ordinal)
+    $sortedRemoved = [string[]]@($removed); [Array]::Sort($sortedRemoved, [StringComparer]::Ordinal)
+    return [pscustomobject]@{
+        Added   = $sortedAdded
+        Changed = $sortedChanged
+        Removed = $sortedRemoved
+    }
 }
 
 function Get-SensitiveSafeNoteText {
@@ -807,7 +1385,7 @@ function Test-PriorSnapshotHasSourceBaseline {
     return (@($bucket).Count -gt 0)
 }
 
-function Get-PriorSnapshotDrift {
+function Get-PriorSnapshotIntegrity {
     param(
         [AllowEmptyCollection()][object[]] $PriorSources = @(),
         [Parameter(Mandatory = $true)][hashtable] $CurrentByPath,
@@ -816,7 +1394,6 @@ function Get-PriorSnapshotDrift {
         [System.Collections.Generic.List[string]] $ReparseHits = $null
     )
 
-    $hits = [System.Collections.Generic.List[string]]::new()
     $hashMissing = 0
     foreach ($previous in @($PriorSources)) {
         if ($null -eq $previous -or $previous -is [string]) {
@@ -829,43 +1406,17 @@ function Get-PriorSnapshotDrift {
             if (-not $SkipHashlessEntries) { $hashMissing++ }
             continue
         }
-        $previousHash = [string]$previous.hash
+        if ($CurrentByPath.ContainsKey($previousPath)) { continue }
 
-        if ($CurrentByPath.ContainsKey($previousPath)) {
-            if ([string]$CurrentByPath[$previousPath].hash -cne $previousHash) {
-                $hits.Add(('changed:{0}' -f $previousPath))
-            }
-            continue
-        }
-
-        # Not in the current scan: removed, or pruned by a bloat reset. Pruning alone is not drift;
-        # the source still on disk is compared by content so a changed file is never erased by the reset.
-        $fullPath = $null
-        if (Test-SourcePathUnderRepo -RepoRoot $RepoRoot -RelativePath $previousPath) {
-            $fullPath = Resolve-InventorySourceFullPath -RepoRoot $RepoRoot -RelativePath $previousPath
-        }
-        if ($null -eq $fullPath -or -not (Test-Path -LiteralPath $fullPath -PathType Leaf)) {
-            $hits.Add(('missing:{0}' -f $previousPath))
-            continue
-        }
-        if (Test-InventoryPathHasReparsePoint -RepoRoot $RepoRoot -FullPath $fullPath) {
-            if ($null -ne $ReparseHits) { $ReparseHits.Add($previousPath) }
-            continue
-        }
-        $currentHash = $null
-        try { $currentHash = Get-FileSha256Hex -LiteralPath $fullPath } catch { $currentHash = $null }
-        if ($null -eq $currentHash) {
-            $hits.Add(('missing:{0}' -f $previousPath))
-        }
-        elseif ($currentHash -cne $previousHash) {
-            $hits.Add(('changed:{0}' -f $previousPath))
+        if (-not (Test-SourcePathUnderRepo -RepoRoot $RepoRoot -RelativePath $previousPath)) { continue }
+        $fullPath = Resolve-InventorySourceFullPath -RepoRoot $RepoRoot -RelativePath $previousPath
+        if (-not (Test-Path -LiteralPath $fullPath -PathType Leaf)) { continue }
+        if ((Test-InventoryPathHasReparsePoint -RepoRoot $RepoRoot -FullPath $fullPath) -and $null -ne $ReparseHits) {
+            $ReparseHits.Add($previousPath)
         }
     }
 
-    return [pscustomobject]@{
-        Hits        = @($hits)
-        HashMissing = $hashMissing
-    }
+    return [pscustomobject]@{ HashMissing = $hashMissing }
 }
 
 function Get-GapsGeneratedLinePatterns {
@@ -1009,6 +1560,7 @@ if ([string]::IsNullOrWhiteSpace($RepoPath)) {
     throw 'RepoPath is required when the inventory script is run from an installed toolkit package.'
 }
 
+$runStartedAt = (Get-Date).ToUniversalTime().ToString('o')
 $pathEscapeHits = [System.Collections.Generic.List[string]]::new()
 $governanceStatus = $script:InventoryStatusReady
 $governanceReason = $script:InventoryReasonReady
@@ -1099,9 +1651,20 @@ if ($omittedSourceCount -gt 0) {
 }
 
 $sourceEntries = [System.Collections.Generic.List[object]]::new()
-$sourceDriftHits = [System.Collections.Generic.List[string]]::new()
 $priorHashMissing = 0
 $incompleteHash = $false
+
+$moduleExcludePrefix = ''
+if (Test-IsPathUnderOrEqual -ChildPath $bankRoot -ParentPath $repoRoot) {
+    $moduleExcludePrefix = Convert-ToInventoryRelativePath -FullPath $bankRoot -RootPath $repoRoot
+}
+$moduleHashByPath = @{}
+$moduleHashFailures = [System.Collections.Generic.List[string]]::new()
+$repositoryFiles = @(Get-RepositoryFileList -RepoRoot $repoRoot -ExcludeRelativePrefix $moduleExcludePrefix -ReparseHits $reparseHits)
+$modules = @(Get-ModuleMap -RepoRoot $repoRoot -RelativePaths $repositoryFiles -HashByPath $moduleHashByPath -HashFailures $moduleHashFailures)
+if ($moduleHashFailures.Count -gt 0) {
+    $incompleteHash = $true
+}
 foreach ($relativePath in $orderedRelativePaths) {
     if (-not (Test-SourcePathUnderRepo -RepoRoot $repoRoot -RelativePath $relativePath)) {
         [void]$pathEscapeHits.Add(($relativePath -replace '\\', '/'))
@@ -1125,12 +1688,17 @@ foreach ($relativePath in $orderedRelativePaths) {
         continue
     }
     $hash = $null
-    try {
-        $hash = Get-FileSha256Hex -LiteralPath $fullPath
+    if ($moduleHashByPath.ContainsKey($relativePath)) {
+        $hash = $moduleHashByPath[$relativePath]
     }
-    catch {
-        $incompleteHash = $true
-        continue
+    else {
+        try {
+            $hash = Get-FileSha256Hex -LiteralPath $fullPath
+        }
+        catch {
+            $incompleteHash = $true
+            continue
+        }
     }
 
     if ([string]::IsNullOrWhiteSpace($hash) -or ($hash -notmatch $script:Sha256HexPattern)) {
@@ -1152,21 +1720,18 @@ if ($null -eq $sortedPaths) {
     $sortedPaths = @()
 }
 $stackHints = @(Get-StackHintsFromPaths -RelativePaths $sortedPaths)
+$moduleKinds = @($modules | ForEach-Object { [string]$_.kind } | Where-Object { $_ -ne $script:ModuleKindOther })
+$stackHints = @(@($stackHints) + $moduleKinds | Sort-Object -Unique)
 
-# Compare the previous snapshot before replacing it. Changed or missing sources make
-# the new inventory explicitly not-ready so prior evidence is not silently affirmed.
-# Runs for bloated snapshots too: the reset prunes paths, but a changed source still on disk is drift.
-# Hash-less entries of a bloated snapshot are pruned by the reset and are not counted.
+# Prior entries without sha256 count as prior_hash_missing. Legacy v1 `files` entries and a bloated reset are exempt.
 # The baseline bucket is `sources`, or legacy `files` when no `sources` key exists (same as Test-PriorSnapshotHasSourceBaseline).
 if (-not $priorSnapshotInvalid -and $null -ne $existingInventory) {
     $priorBucketName = if ($existingInventory.PSObject.Properties.Name -contains 'sources') { 'sources' } else { 'files' }
     $currentByPath = @{}
     foreach ($entry in @($sourceEntries)) { $currentByPath[[string]$entry.path] = $entry }
-    # Hash-less legacy v1 `files` entries predate sha256 and stay accepted as before; hashed ones are compared.
     $skipHashless = $bloatedReset -or ($priorBucketName -eq 'files')
-    $priorDrift = Get-PriorSnapshotDrift -PriorSources @($existingInventory.$priorBucketName) -CurrentByPath $currentByPath -RepoRoot $repoRoot -SkipHashlessEntries $skipHashless -ReparseHits $reparseHits
-    foreach ($hit in $priorDrift.Hits) { $sourceDriftHits.Add($hit) }
-    $priorHashMissing = [int]$priorDrift.HashMissing
+    $priorIntegrity = Get-PriorSnapshotIntegrity -PriorSources @($existingInventory.$priorBucketName) -CurrentByPath $currentByPath -RepoRoot $repoRoot -SkipHashlessEntries $skipHashless -ReparseHits $reparseHits
+    $priorHashMissing = [int]$priorIntegrity.HashMissing
 }
 if ($null -eq $stackHints) {
     $stackHints = @()
@@ -1174,67 +1739,233 @@ if ($null -eq $stackHints) {
 $inventoryHash = Get-InventoryAggregateHash -SourceEntries @($sourceEntries.ToArray())
 $inventorySummary = Get-InventoryAggregateSummary -SourceEntries @($sourceEntries.ToArray()) -StackHints $stackHints
 
-# Gaps are read before they are regenerated: an unchecked drift line from an earlier run keeps the bank not-ready.
-$preservedBlocking = @(Get-PreservedBlockingLines -GapsPath $gapsPath)
-$pendingDriftAck = @($preservedBlocking | Where-Object { $_ -match $script:InventoryDriftBlockingPattern }).Count -gt 0
-if ($sourceDriftHits.Count -gt 0) {
-    $preservedBlocking = @($preservedBlocking | Where-Object { $_ -notmatch $script:InventoryDriftBlockingPattern })
-    $preservedBlocking += ('- [ ] BLOCKING: source drift detected ({0} source(s)); review and check off' -f $sourceDriftHits.Count)
-    $pendingDriftAck = $true
+$baselinePath = Join-Path $inventoryDir $script:BaselineFileName
+$changesPath = Join-Path $inventoryDir $script:ChangesFileName
+$gatePathResolved = if ([string]::IsNullOrWhiteSpace($CoverageGatePath)) { Join-Path $scriptDir $script:CoverageGateFileName } else { $CoverageGatePath }
+
+$openApiPath = Get-OpenApiSignalPath -RepoRoot $repoRoot -RepositoryFiles $repositoryFiles -ExcludePrefix $moduleExcludePrefix
+$dbSignalPath = Get-DatabaseMigrationSignalPath -RepoRoot $repoRoot -RepositoryFiles $repositoryFiles -ExcludePrefix $moduleExcludePrefix
+$uiSignalPath = Get-UiKitSignalPath -RepoRoot $repoRoot
+$phase2Lines = [System.Collections.Generic.List[string]]::new()
+$missingDocuments = [System.Collections.Generic.List[string]]::new()
+foreach ($signal in @(
+        @{ Document = 'api-contracts.md'; SignalPath = $openApiPath },
+        @{ Document = 'database-schema.md'; SignalPath = $dbSignalPath },
+        @{ Document = 'component-catalog.md'; SignalPath = $uiSignalPath }
+    )) {
+    if ($null -eq $signal.SignalPath) { continue }
+    if (Test-Path -LiteralPath (Join-Path $bankRoot $signal.Document) -PathType Leaf) { continue }
+    [void]$phase2Lines.Add(('- [ ] BLOCKING: {0} required (signal: {1})' -f $signal.Document, $signal.SignalPath))
+    [void]$missingDocuments.Add($signal.Document)
 }
 
+$preservedSections = Get-PreservedGapSections -GapsPath $gapsPath
+$preservedBlocking = @(Get-PreservedBlockingLines -GapsPath $gapsPath | Where-Object {
+        $_ -notmatch $script:InventoryDriftLinePattern -and $_ -notmatch $script:InventoryPhase2LinePattern
+    })
+$humanBlockingCount = @($preservedBlocking | Where-Object { $_ -match $script:InventoryUncheckedBlockingPattern }).Count
+$preservedBlocking = @($preservedBlocking) + @($phase2Lines)
+
+Update-GapsMarkdownStubs `
+    -GapsPath $gapsPath `
+    -OpenApiDetected ($null -ne $openApiPath) `
+    -DatabaseDetected ($null -ne $dbSignalPath) `
+    -UiKitDetected ($null -ne $uiSignalPath) `
+    -StackHints $stackHints `
+    -PreservedBlockingLines $preservedBlocking `
+    -PreservedConflictLines $preservedSections.Conflicts `
+    -PreservedOpenGapLines $preservedSections.OpenGaps `
+    -PreservedNoteLines $preservedSections.Notes
+
+Add-RefreshHistoryEntry -HistoryPath $historyPath -RepoName $repoName -HistoryAction $Action -Hints $stackHints
+
+$modulesPayload = [ordered]@{
+    schema_version = $script:ModulesSchemaVersion
+    modules        = @($modules)
+}
+$modulesText = ($modulesPayload | ConvertTo-Json -Depth 6 -Compress)
+Write-InventoryFileAndVerify -Path (Join-Path $inventoryDir $script:ModulesFileName) -Content $modulesText
+
+if ($Action -in @('create', 'refresh', 'refresh-light')) {
+    $runPayload = [ordered]@{
+        schema_version = $script:RunSchemaVersion
+        run_id         = [guid]::NewGuid().ToString()
+        mode           = $Action
+        started_at     = $runStartedAt
+        modules_hash   = (Get-ModulesFingerprint -Modules $modules)
+    }
+    Write-InventoryFileAndVerify -Path (Join-Path $inventoryDir $script:RunFileName) -Content ($runPayload | ConvertTo-Json -Depth 4 -Compress)
+}
+
+$priorChangesDocument = Read-InventoryJsonOrNull -Path $changesPath
+$lastFullReviewUtc = ConvertTo-InventoryUtcDateTime -Value (Get-InventoryPropertyValue -Object $priorChangesDocument -Name 'last_full_review')
+$baselinePresent = Test-Path -LiteralPath $baselinePath -PathType Leaf
+$baselineUnreadable = $false
+$baselineModules = @()
+if ($baselinePresent) {
+    $baselineDocument = Read-InventoryJsonOrNull -Path $baselinePath
+    $baselineModulesValue = Get-InventoryPropertyValue -Object $baselineDocument -Name 'modules'
+    if ($null -eq $baselineModulesValue) {
+        $baselineUnreadable = $true
+    }
+    else {
+        $baselineModules = $baselineModulesValue
+    }
+}
+$baselineActive = $baselinePresent -and -not $baselineUnreadable
+
+$baselineSinceUtc = $null
+if ($baselineActive) {
+    $changesDocument = Read-InventoryJsonOrNull -Path $changesPath
+    $baselineSinceUtc = ConvertTo-InventoryUtcDateTime -Value (Get-InventoryPropertyValue -Object $changesDocument -Name 'since')
+    if ($null -eq $baselineSinceUtc) {
+        $baselineSinceUtc = (Get-Item -LiteralPath $baselinePath).LastWriteTimeUtc
+    }
+}
+
+$changeSet = [pscustomobject]@{ Added = @(); Changed = @(); Removed = @() }
+if ($baselineActive) {
+    $changeSet = Get-ModuleMapChanges -CurrentModules $modules -BaselineModules $baselineModules
+}
+
+if (-not $baselineUnreadable) {
+    $changesSinceText = ''
+    if ($null -ne $baselineSinceUtc) { $changesSinceText = $baselineSinceUtc.ToString('o') }
+    $changesPayload = [ordered]@{
+        since   = $changesSinceText
+        added   = @($changeSet.Added)
+        changed = @($changeSet.Changed)
+        removed = @($changeSet.Removed)
+    }
+    if (-not $baselinePresent) { $changesPayload['baseline'] = $false }
+    if ($null -ne $lastFullReviewUtc) { $changesPayload['last_full_review'] = $lastFullReviewUtc.ToString('o') }
+    Write-InventoryFileAndVerify -Path $changesPath -Content ($changesPayload | ConvertTo-Json -Depth 4 -Compress)
+}
+
+$integrityFailure = $null
 if ($pathEscapeHits.Count -gt 0) {
-    $governanceStatus = $script:InventoryStatusNotReady
-    $governanceReason = $script:InventoryReasonPathEscape
-    $exitCode = $script:InventoryExitNotReady
+    $integrityFailure = $script:InventoryReasonPathEscape
 }
 elseif ($reparseHits.Count -gt 0) {
-    $governanceStatus = $script:InventoryStatusNotReady
-    $governanceReason = ('{0}: {1}' -f $script:InventoryReasonReparsePoint, (@($reparseHits | Sort-Object -Unique) -join ', '))
-    $exitCode = $script:InventoryExitNotReady
+    $integrityFailure = ('{0}: {1}' -f $script:InventoryReasonReparsePoint, (@($reparseHits | Sort-Object -Unique) -join ', '))
 }
 elseif ($omittedSourceCount -gt 0) {
-    $governanceStatus = $script:InventoryStatusNotReady
-    $governanceReason = ('source_limit_exceeded: {0} source(s) omitted; limit {1}' -f $omittedSourceCount, $script:InventoryMaxMergedSources)
-    $exitCode = $script:InventoryExitNotReady
+    $integrityFailure = ('source_limit_exceeded: {0} source(s) omitted; limit {1}' -f $omittedSourceCount, $script:InventoryMaxMergedSources)
 }
 elseif ($incompleteHash) {
-    $governanceStatus = $script:InventoryStatusNotReady
-    $governanceReason = $script:InventoryReasonIncompleteHash
-    $exitCode = $script:InventoryExitNotReady
+    $integrityFailure = $script:InventoryReasonIncompleteHash
 }
 elseif ($existingUnreadable) {
-    $governanceStatus = $script:InventoryStatusNotReady
-    $governanceReason = $script:InventoryReasonUnreadablePrior
-    $exitCode = $script:InventoryExitNotReady
+    $integrityFailure = $script:InventoryReasonUnreadablePrior
 }
 elseif ($priorSnapshotInvalid) {
-    $governanceStatus = $script:InventoryStatusNotReady
-    $governanceReason = $script:InventoryReasonPriorSnapshotInvalid
-    $exitCode = $script:InventoryExitNotReady
+    $integrityFailure = $script:InventoryReasonPriorSnapshotInvalid
 }
 elseif ($priorHashMissing -gt 0) {
-    $governanceStatus = $script:InventoryStatusNotReady
-    $governanceReason = ('prior_hash_missing: {0} prior source entr(y/ies) lack sha256; source drift cannot be checked' -f $priorHashMissing)
-    $exitCode = $script:InventoryExitNotReady
+    $integrityFailure = ('prior_hash_missing: {0} prior source entr(y/ies) lack sha256; source drift cannot be checked' -f $priorHashMissing)
 }
 elseif ($sourceEntries.Count -lt 1) {
+    $integrityFailure = $script:InventoryReasonNoSources
+}
+elseif ($baselineUnreadable) {
+    $integrityFailure = $script:InventoryReasonBaselineUnreadable
+}
+
+$staleDays = 90
+if ($null -ne $existingInventory -and ($existingInventory.PSObject.Properties.Name -contains 'stale_days')) {
+    $staleDays = [int]$existingInventory.stale_days
+}
+$previousSnapshotUtc = ConvertTo-InventoryUtcDateTime -Value (Get-InventoryPropertyValue -Object $existingInventory -Name 'generated_at')
+
+$closeAdvanced = $false
+$closeGateReason = $null
+$closeUtc = (Get-Date).ToUniversalTime()
+if ($Action -eq 'close' -and $null -eq $integrityFailure) {
+    if (-not (Test-Path -LiteralPath $gatePathResolved -PathType Leaf)) {
+        $closeGateReason = ($script:InventoryReasonCoverageGateMissing -f $gatePathResolved)
+    }
+    else {
+        $gateMode = if ([string]::IsNullOrWhiteSpace($Mode)) { 'refresh' } else { $Mode }
+        $hostExecutable = (Get-Process -Id $PID).Path
+        & $hostExecutable -NoProfile -File $gatePathResolved -RepoPath $repoRoot -BankPath $bankRoot -Mode $gateMode
+        if ($LASTEXITCODE -ne 0) {
+            $closeGateReason = ($script:InventoryReasonCoverageGateNotPassed -f $LASTEXITCODE)
+        }
+    }
+
+    if ($null -eq $closeGateReason) {
+        Write-InventoryFileAndVerify -Path $baselinePath -Content $modulesText
+        if ($Mode -ne 'refresh-light') { $lastFullReviewUtc = $closeUtc }
+        $closedChanges = [ordered]@{
+            since   = $closeUtc.ToString('o')
+            added   = @()
+            changed = @()
+            removed = @()
+        }
+        if ($null -ne $lastFullReviewUtc) { $closedChanges['last_full_review'] = $lastFullReviewUtc.ToString('o') }
+        Write-InventoryFileAndVerify -Path $changesPath -Content ($closedChanges | ConvertTo-Json -Depth 4 -Compress)
+        $closeAdvanced = $true
+    }
+}
+
+$staleLockfiles = @()
+$ageAnchorUtc = $previousSnapshotUtc
+if ($closeAdvanced) {
+    $ageAnchorUtc = $closeUtc
+}
+elseif ($baselineActive) {
+    $ageAnchorUtc = $baselineSinceUtc
+    $staleLockfiles = @(@($changeSet.Added) + @($changeSet.Changed) | Where-Object { Test-StaleLockfilePath -RelativePath $_ })
+}
+elseif ($null -ne $previousSnapshotUtc) {
+    $staleLockfiles = @($repositoryFiles | Where-Object {
+            (Test-StaleLockfilePath -RelativePath $_) -and
+            ([System.IO.File]::GetLastWriteTimeUtc((Resolve-InventorySourceFullPath -RepoRoot $repoRoot -RelativePath $_)) -gt $previousSnapshotUtc)
+        })
+}
+if ($null -ne $lastFullReviewUtc) { $ageAnchorUtc = $lastFullReviewUtc }
+$isStaleAge = ($null -ne $ageAnchorUtc) -and (((Get-Date).ToUniversalTime() - $ageAnchorUtc).TotalDays -gt $staleDays)
+
+$pendingCount = 0
+if (-not $closeAdvanced) {
+    $pendingCount = @($changeSet.Added).Count + @($changeSet.Changed).Count + @($changeSet.Removed).Count
+}
+
+$statusReason = $null
+if ($null -ne $integrityFailure) {
+    $statusReason = $integrityFailure
+}
+elseif ($null -ne $closeGateReason) {
+    $statusReason = $closeGateReason
+}
+elseif ($humanBlockingCount -gt 0) {
+    $statusReason = ($script:InventoryReasonHumanBlocking -f $humanBlockingCount)
+}
+elseif ($missingDocuments.Count -gt 0) {
+    $statusReason = ($script:InventoryReasonMissingDocument -f ($missingDocuments -join ', '))
+}
+elseif ($staleLockfiles.Count -gt 0) {
+    $statusReason = ($script:InventoryReasonStaleLockfile -f (@($staleLockfiles) -join ', '))
+}
+elseif ($pendingCount -gt 0) {
+    $statusReason = ($script:InventoryReasonPendingChanges -f $pendingCount)
+}
+elseif ($isStaleAge) {
+    $statusReason = ($script:InventoryReasonStaleAge -f $staleDays)
+}
+
+if ($null -ne $statusReason) {
     $governanceStatus = $script:InventoryStatusNotReady
-    $governanceReason = $script:InventoryReasonNoSources
+    $governanceReason = $statusReason
     $exitCode = $script:InventoryExitNotReady
 }
-elseif ($sourceDriftHits.Count -gt 0) {
-    $governanceStatus = $script:InventoryStatusNotReady
-    $governanceReason = ('source_drift: {0}' -f (@($sourceDriftHits) -join ', '))
-    $exitCode = $script:InventoryExitNotReady
-}
-elseif ($pendingDriftAck) {
-    $governanceStatus = $script:InventoryStatusNotReady
-    $governanceReason = $script:InventoryReasonPendingDrift
-    $exitCode = $script:InventoryExitNotReady
-}
-elseif ($bloatedReset) {
-    $governanceReason = ('{0}; {1}' -f $script:InventoryReasonReady, ($script:InventoryReasonBloatedReset -f $script:InventoryMaxMergedSources))
+else {
+    $governanceStatus = $script:InventoryStatusReady
+    $governanceReason = $script:InventoryReasonReady
+    $exitCode = $script:InventoryExitReady
+    if ($bloatedReset) {
+        $governanceReason = ('{0}; {1}' -f $script:InventoryReasonReady, ($script:InventoryReasonBloatedReset -f $script:InventoryMaxMergedSources))
+    }
 }
 
 $skillsRoot = Join-Path $repoRoot 'core/skills'
@@ -1248,11 +1979,6 @@ $validationRoot = Join-Path $repoRoot 'scripts/validation'
 $assertScriptCount = 0
 if (Test-Path -LiteralPath $validationRoot) {
     $assertScriptCount = @(Get-ChildItem -LiteralPath $validationRoot -Filter 'Assert-*.ps1' -File).Count
-}
-
-$staleDays = 90
-if ($null -ne $existingInventory -and ($existingInventory.PSObject.Properties.Name -contains 'stale_days')) {
-    $staleDays = [int]$existingInventory.stale_days
 }
 
 # Portable paths only in sources.json (versioned under memory-bank/) — never OS absolute / machine-local roots.
@@ -1281,25 +2007,6 @@ $payload = [ordered]@{
     assert_script_count = $assertScriptCount
     sources             = @($sourceEntries)
 }
-
-# gaps/history only when we successfully stayed inside bank_root/.inventory
-$openApiDetected = Test-OpenApiSignal -RepoRoot $repoRoot -RelativePaths $sortedPaths
-$dbDetected = Test-DatabaseMigrationSignal -RepoRoot $repoRoot
-$uiDetected = Test-UiKitSignal -RepoRoot $repoRoot
-$preservedSections = Get-PreservedGapSections -GapsPath $gapsPath
-
-Update-GapsMarkdownStubs `
-    -GapsPath $gapsPath `
-    -OpenApiDetected $openApiDetected `
-    -DatabaseDetected $dbDetected `
-    -UiKitDetected $uiDetected `
-    -StackHints $stackHints `
-    -PreservedBlockingLines $preservedBlocking `
-    -PreservedConflictLines $preservedSections.Conflicts `
-    -PreservedOpenGapLines $preservedSections.OpenGaps `
-    -PreservedNoteLines $preservedSections.Notes
-
-Add-RefreshHistoryEntry -HistoryPath $historyPath -RepoName $repoName -HistoryAction $Action -Hints $stackHints
 
 # sources.json is the freshness record; commit it only after the other independent outputs
 # have been written and read back successfully.

@@ -91,6 +91,7 @@ Need specialist work?
 | `adt-orchestrate-implement` (O3) | Agent (or host equivalent) per roster/caps | Manual `/adt-sdd-develop - <portable-plan-path> - Step N` handoff; parent stops without implementing or recording child completion |
 | `adt-code-review` multi-angle | Parallel specialist Agent calls / host equivalents | Sequential in-parent angles |
 | `adt-*-developer` medium/complex | Cap in "## Limits" | Same outcome in-parent |
+| `adt-memory-bank` create, refresh and refresh-light waves | Agent (or host equivalent) per wave in `adt-memory-bank/references/agent-waves.md`: evidence per module group, one writer per document, one verifier per document group | The same waves in-parent, in order, with the same coverage gate; never hard-fail |
 | Parent general chat (analysis / multi-file / long build-test) | Specialist Agent when independent work is heavy | Same work in-parent |
 
 For `needs_frontend` and `needs_devops`, record material findings in the canonical artifact. O1 does not require a CONTINUITY note or a separate backlog approval.
@@ -191,6 +192,7 @@ Parent synthesizes into chat / CONTINUITY — **facts and paths only**; do not d
 |---------|-----|
 | `adt-*-developer` children | **≤ 2** concurrent / per task wave |
 | `adt-orchestrate-*` parallel Agent calls | **≤ 4** concurrent (existing skill caps; wave if more) |
+| `adt-memory-bank` waves | **≤ 4** concurrent children per wave (evidence, writers, verifiers); more groups or documents run in later waves |
 | `qa_checklist` | **No** Agent — CONTINUITY/STORY only (`ROSTER.md`) |
 
 These caps are fixed defaults, not settings. Review angles or activities requested by the user are not a cap: group related activities into at most the cap number of children.

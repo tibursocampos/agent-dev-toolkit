@@ -1009,6 +1009,12 @@ foreach ($hostId in @('antigravity', 'opencode', 'openhands')) {
         Write-Fail -TestName $questionMechanismName -Reason ('unverified host must retain numbered-text fallback: {0}' -f $hostId)
     }
 }
+if ($questionContractText -notmatch '(?m)^## Asynchronous question components\r?$') {
+    Write-Fail -TestName $questionMechanismName -Reason 'missing asynchronous question component section'
+}
+if ($questionContractText -notmatch 'do not end the turn') {
+    Write-Fail -TestName $questionMechanismName -Reason 'missing do-not-end-the-turn rule for asynchronous question components'
+}
 Write-Pass -TestName $questionMechanismName
 
 # --- US03 S2 effort-filter cases ---
@@ -2836,6 +2842,11 @@ Assert-ContractMarkers 'O3SerialReadiness' $o3 @(
     'The PLAN is the sole persisted implementation-progress source',
     'The parent reconciles each result into the PLAN',
     'Two conversations must not implement the same PLAN concurrently'
+)
+Assert-ContractMarkers 'O3PacingOwner' (Read-Contract 'core/policy/guardrails.md') @(
+    '`per_story` (default and recommended)',
+    'a bare approval means `per_story`',
+    'Classic SDD and ADT Delivery keep only `step_by_step` and `continuous`'
 )
 Assert-ContractMarkers 'SingleTableOwnership' $table @(
     'Only the owner below renders the contextual progress table',

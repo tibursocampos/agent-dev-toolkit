@@ -12,6 +12,8 @@ O agente usa o componente de pergunta nativo do host somente quando a opção es
 
 Nos dois casos, o fluxo espera. A pergunta continua aberta até ser respondida. Silêncio, tempo esgotado ou o fim de um turno não são resposta.
 
+No Codex, o componente de pergunta pode fechar antes de você responder. O agente espera cerca de um minuto e verifica de novo; se você ainda não tiver respondido, ele repete a pergunta em texto, com opções numeradas.
+
 ## Como responder
 
 Responda no seu idioma. Qualquer um destes funciona:
@@ -59,7 +61,10 @@ O agente usa somente a linha do próprio host. Um nome de ferramenta nesta tabel
 |------|-----------|
 | `claude`, `grok`, `zcode` | `AskUserQuestion` |
 | `hermes` | `ask_user` |
-| `cursor`, `antigravity`, `codex`, `copilot`, `opencode`, `openhands` | Nenhum. Perguntas em texto com opções numeradas. |
+| `cursor` | `cursor/ask_question` |
+| `codex` | `request_user_input_async` |
+| `copilot` | Componente confirmado pelo operador; o nome do mecanismo não é registrado. |
+| `antigravity`, `opencode`, `openhands` | Nenhum. Perguntas em texto com opções numeradas. |
 
 ## Quem pergunta
 

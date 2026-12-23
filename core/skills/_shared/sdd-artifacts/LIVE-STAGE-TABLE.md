@@ -28,13 +28,14 @@ Render the complete current table:
 5. On resume, based on the current canonical artifacts.
 6. At close or handoff.
 
-Do not repeat an identical table for adjacent events in one response. A question, comparison, or survey may have its own table if it does not repeat progress state. Do not invent a heartbeat when no meaningful state changed.
+Do not repeat an identical table for adjacent events in one response. A question, comparison, or survey may have its own table if it does not repeat progress state. Do not invent a heartbeat when no meaningful state changed. O3 narrows the detail it renders; see its section below.
 
 ## Table content
 
 - **O1:** show understanding, needed investigation, story division/synthesis, and readiness for planning. Keep facts, inferences, suggestions, and decisions distinguishable in evidence.
 - **O2:** use one row per story and relevant phase so PRD drafting, planning, and the single approval of the complete explicitly listed PLAN set remain visible in one table. Independent stories may progress while another is blocked. Internal spec/plan calls do not display another table.
-- **O3 and Classic develop:** project every PLAN step, its dependencies, state, evidence/validation, and blocker or next action. Include closeout activities in this same contextual table when closeout is part of the requested scope; do not add a competing progress table.
+- **Classic develop:** project every PLAN step, its dependencies, state, evidence/validation, and blocker or next action. Include closeout activities in this same contextual table when closeout is part of the requested scope; do not add a competing progress table.
+- **O3:** story-level detail as set out in its section below.
 - **Classic spec/plan:** show the stages of the directly invoked skill. A call made inside O2 is represented by the owning O2 story row.
 - **ADT:** preserve the flow's existing external summary and direct-stage presentations. When coordinated by ADT flow, internal stage details belong in the corresponding flow row; internal stages do not draw a competing table. ADT's independent lifecycle remains governed by its own contracts.
 
@@ -54,9 +55,15 @@ In continuous story preparation, reconcile a completed story and continue to the
 
 Each direct invocation shows one stage table for that skill. Drafting, review, persistence, and handoff can be represented as relevant phases, but document writing is not a separate approval gate. `adt-sdd-plan` ends at handoff; it does not start implementation automatically. If invoked inside O2, suppress this table and update O2's story row.
 
-## O3 and direct Classic `adt-sdd-develop`
+## Direct Classic `adt-sdd-develop`
 
 Show one row for every PLAN step, with ID, step, dependencies, state, evidence/validation, and blocker/next action. Never omit completed rows or collapse ranges. Start from a re-read PLAN. After a child returns, reconcile its result and persisted PLAN state before redrawing or dispatching the next serial step. When closeout is requested/in scope, add its activities as rows to the same table; do not display a second closeout progress table.
+
+## O3 `adt-orchestrate-implement`
+
+- At O3 start and at final closeout, show the full detailed table: every story/TS and every PLAN step, with ID, step, dependencies, state, evidence/validation, and blocker/next action. Requested closeout activities are rows of that final table; do not display a second closeout progress table.
+- Between them, show step rows in detail only for the current story (the story being dispatched or last reconciled). Every other story is one summary line, `USnn: <completed>/<total> <state>` (or `TSnn`), for example `US02: 0/5 pending`. A blocked story names its blocker on its line.
+- Redraw the table at each meaningful transition (child result reconciled, blocking decision, resume, change of current story) in this compact form. Do not repeat an identical table for adjacent events.
 
 ## Other existing flows
 

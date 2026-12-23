@@ -41,7 +41,7 @@ Total: **50** kebab skills.
 | Skill | Id / phrases | Purpose |
 |-------|--------------|---------|
 | `adt-epic-planner` | `adt-epic-planner` | Discover a multi-feature initiative and persist one navigable `EPIC.md`; optional context for O1 |
-| `adt-memory-bank` | `adt-memory-bank` | Create/refresh `memory-bank/` at repo or global root (Step 0; never under `features/NNN-slug/`) |
+| `adt-memory-bank` | `adt-memory-bank` | Create, refresh or refresh-light `memory-bank/` at repo or global root (`init` is an alias of `create`; coverage gate verdict; never under `features/NNN-slug/`) |
 | `adt-orchestrate-analyze` | `adt-orchestrate-analyze` | Proportional triage, targeted specialist analysis, and justified backlog structure |
 | `adt-orchestrate-prepare` | `adt-orchestrate-prepare` | Prepare PRD + PLAN per selected story; one approval for the complete listed PLAN set |
 | `adt-orchestrate-implement` | `adt-orchestrate-implement` | Serial PLAN-step queue via `adt-sdd-develop`; reconcile each result before dispatch |

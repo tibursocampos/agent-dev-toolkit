@@ -210,15 +210,23 @@ Modos de `adt-framework-upgrade`: `audit`, `plan`, `migrate`, `validate`. Packs 
 
 ### Banco de memória { #memory-bank }
 
-`adt-memory-bank` cria ou atualiza `memory-bank/`: `README.md` (o roteador), `project-context.md`, `architecture.md`, `domain-knowledge.md`, `conventions.md`, `known-risks.md`, `tech-stack.json` e `.inventory/`. Modos: `create`, `refresh` e `refresh-light`. Somente as skills escrevem o banco; as pessoas o leem. `docs/` é uma fonte somente leitura, nunca modificada.
+`adt-memory-bank` cria e atualiza `memory-bank/`: `README.md` (o roteador), `project-context.md`, `architecture.md`, `domain-knowledge.md`, `conventions.md`, `known-risks.md`, `tech-stack.json` e `.inventory/`. Somente as skills escrevem o banco; as pessoas o leem. `docs/` é uma fonte somente leitura, nunca modificada.
 
-O que o banco garante:
+Ele tem três modos:
 
-- Todo documento começa com um bloco `## Index`. O mesmo bloco inicia todo artefato Markdown gerado (PRD, PLAN, FEATURE, STORY). Não há limite de tamanho, e o agente não escolhe se adiciona o bloco.
-- Cada afirmação relevante cita suas `Fontes`, como `path (hash)` ou `path (verified YYYY-MM-DD)`. O código atual prevalece sobre o banco.
-- Quando o código contradiz uma afirmação, a afirmação é atualizada e uma linha `- [ ] Conflict:` é registrada em `.inventory/gaps.md`. Conteúdo gerado só é removido quando a fonte não existe mais.
+| Modo | Use quando | O que avalia e reescreve | Recusa |
+|------|------------|--------------------------|--------|
+| `create` (`init` é um apelido) | O banco ou um arquivo MVP está ausente | Todo módulo e sinal; escreve todo documento aplicável | Todo arquivo MVP presente: oferece `refresh` |
+| `refresh` | Pedido de atualização geral, ou banco desatualizado | Todo módulo, sinal, documento, Conflicts, Open gaps e `docs/`; reescreve as seções do template de todo documento aplicável | Banco ou arquivo MVP ausente: oferece `create` |
+| `refresh-light` | Só o que mudou desde a última baseline precisa ser atualizado | Caminhos adicionados, alterados e removidos e os documentos que os citam; reescreve só as seções afetadas, `Inventory summary` e `tech-stack.json` | Banco ausente: para. Sem baseline, ou caminho alterado sem documento: oferece `refresh` |
 
-Fim do ciclo: cada skill de desenvolvimento oferece um `refresh` do memory bank depois do desenvolvimento e antes da validação final. Responda `confirm` para executar, ou `skip` para não escrever nada. A oferta nunca é `refresh-light`; ela é feita uma vez por ciclo, e um subagente a delega ao pai. `adt-commit`, `adt-push`, `adt-open-github-pr` e `adt-code-review` nunca a oferecem. `adt-delivery-implement` mantém a atualização planejada própria em vez da oferta.
+Portão de cobertura: toda execução termina com `Test-MemoryBankCoverage.ps1`. A primeira linha é `verdict: complete`, `partial` ou `blocked`, seguida de uma linha por falha. O relatório começa com essa palavra de veredito.
+
+- `complete`: o único resultado reportado como sucesso. A baseline avança.
+- `partial`: o banco é utilizável, mas uma parte listada não está coberta, por exemplo um documento sem estado, um placeholder, um caminho de `Fontes` inexistente ou um módulo sem documento. O relatório lista o que falta. A baseline não avança.
+- `blocked`: uma entrada não pode ser lida, ou uma linha `- [ ] BLOCKING:` aberta precisa de uma pessoa. A baseline não avança.
+
+Fim do ciclo: cada skill de desenvolvimento oferece um `refresh` do memory bank depois do desenvolvimento e antes da validação final. Responda `confirm` para executar, ou `skip` para não escrever nada. A oferta nunca é `refresh-light`; ela é feita uma vez por ciclo, e um subagente a delega ao pai. Um resultado `partial` ou `blocked` dessa oferta é reportado como não concluído. `adt-commit`, `adt-push`, `adt-open-github-pr` e `adt-code-review` nunca a oferecem. `adt-delivery-implement` mantém a atualização planejada própria em vez da oferta.
 
 ### Skills de plataforma
 

@@ -8,7 +8,7 @@ For feature work, allowed heads are `feature/<slug>` or `feat/<id>` (one segment
 
 Drafts a Conventional Commit and **waits**. Types: `feat`, `fix`, `docs`, `style`, `adt-refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. Subject and body in English. Approve the exact text before `git commit`. Prefer explicit paths over `git add -A`.
 
-`/adt-commit` does not ask about memory bank or project docs. Presence of those trees does not add a question, and this skill does not start `/adt-memory-bank`. `adt-orchestrate-implement` still confirms memory-bank **refresh-light** after application-file changes, before it hands off. That confirm is not part of `/adt-commit`.
+`/adt-commit` does not ask about memory bank or project docs. Presence of those trees does not add a question, and this skill does not start `/adt-memory-bank`. `adt-orchestrate-implement` offers the end-of-cycle memory-bank **refresh** before it hands off (`_shared/developer-common/step-6-memory-bank-offer.md`). That offer is not part of `/adt-commit`.
 
 After every commit, read `git log -1`. A `Co-authored-by` trailer (any agent) is stripped with amend until it is gone. Do not finish while that trailer remains. Do not add `--author` or `--trailer` for an agent.
 
@@ -43,4 +43,4 @@ No write gate for a catalog answer. Invoke forms: `/adt-help-skills`, `$adt-help
 
 ## Repository documentation
 
-Use `adt-memory-bank` to create or refresh repository documentation. Existing `docs/` is a read-only source.
+Use `adt-memory-bank` to write the workspace `memory-bank/`: `create` for a missing bank, `refresh` for a full update, `refresh-light` for what changed since the last baseline. Each run ends with the coverage gate verdict (`complete`, `partial` or `blocked`); only `complete` advances the baseline. Existing `docs/` is a read-only source.

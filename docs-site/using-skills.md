@@ -210,15 +210,23 @@ For a feature flow, closeout follows the approved PLAN's required validation and
 
 ### Memory bank
 
-`adt-memory-bank` creates or refreshes `memory-bank/`: `README.md` (the router), `project-context.md`, `architecture.md`, `domain-knowledge.md`, `conventions.md`, `known-risks.md`, `tech-stack.json` and `.inventory/`. Modes: `create`, `refresh` and `refresh-light`. Only skills write the bank; people read it. `docs/` is a read-only source, never modified.
+`adt-memory-bank` writes `memory-bank/`: `README.md` (the router), `project-context.md`, `architecture.md`, `domain-knowledge.md`, `conventions.md`, `known-risks.md`, `tech-stack.json` and `.inventory/`. Only skills write the bank; people read it. `docs/` is a read-only source, never modified.
 
-What the bank guarantees:
+It has three modes:
 
-- Every document starts with a `## Index` block. The same block starts every generated Markdown artifact (PRD, PLAN, FEATURE, STORY). There is no size threshold, and the agent does not choose whether to add it.
-- Each material claim cites its `Fontes`, as `path (hash)` or `path (verified YYYY-MM-DD)`. Current code wins over the bank.
-- When the code contradicts a claim, the claim is updated and a `- [ ] Conflict:` line is logged in `.inventory/gaps.md`. Generated content is removed only when its source no longer exists.
+| Mode | Use when | What it evaluates and rewrites | Refuses |
+|------|----------|--------------------------------|---------|
+| `create` (`init` is an alias) | The bank or an MVP file is missing | Every module and signal; writes every applicable document | Every MVP file present: offers `refresh` |
+| `refresh` | A full update is requested, or the bank is stale | Every module, signal, document, Conflicts, Open gaps and `docs/`; rewrites the template sections of every applicable document | Bank or an MVP file missing: offers `create` |
+| `refresh-light` | Only what changed since the last baseline must be updated | Added, changed and removed paths and the documents that cite them; rewrites only the affected sections, `Inventory summary` and `tech-stack.json` | Bank missing: stops. No baseline, or a changed path with no document: offers `refresh` |
 
-End of cycle: each development skill offers one memory-bank `refresh` after development and before final validation. Answer `confirm` to run it, or `skip` to write nothing. The offer is never `refresh-light`; it is asked once per cycle, and a subagent defers it to the parent. `adt-commit`, `adt-push`, `adt-open-github-pr` and `adt-code-review` never offer it. `adt-delivery-implement` keeps its own planned update instead of the offer.
+Coverage gate: every run ends with `Test-MemoryBankCoverage.ps1`. Its first line is `verdict: complete`, `partial` or `blocked`, followed by one line for each failure. The report starts with that verdict word.
+
+- `complete`: the only result reported as success. The baseline advances.
+- `partial`: the bank is usable, but a listed part is not covered, for example a document without a state, a placeholder, a `Fontes` path that does not exist, or a module without a document. The report lists what is missing. The baseline does not advance.
+- `blocked`: an input cannot be read, or an open `- [ ] BLOCKING:` line needs a person. The baseline does not advance.
+
+End of cycle: each development skill offers one memory-bank `refresh` after development and before final validation. Answer `confirm` to run it, or `skip` to write nothing. The offer is never `refresh-light`; it is asked once per cycle, and a subagent defers it to the parent. A `partial` or `blocked` result from that offer is reported as not finished. `adt-commit`, `adt-push`, `adt-open-github-pr` and `adt-code-review` never offer it. `adt-delivery-implement` keeps its own planned update instead of the offer.
 
 ### Platform skills
 

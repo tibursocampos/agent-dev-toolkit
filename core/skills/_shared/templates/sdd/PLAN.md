@@ -7,7 +7,7 @@ Use the sections needed to make this work executable. Remove unused prompts. The
 | **PRD** | [caminho portátil do PRD, quando houver] |
 | **Repositório** | [quando relevante] |
 | **Escopo aprovado** | [resultado e limites; preencher após a aprovação] |
-| **Cadência** | [step_by_step / continuous, se definida; caso contrário, resolver no início da implementação] |
+| **Cadência** | [Classic: step_by_step / continuous; O3: step_by_step / per_story / continuous; se definida; caso contrário, resolver no início da implementação] |
 
 ## Index
 

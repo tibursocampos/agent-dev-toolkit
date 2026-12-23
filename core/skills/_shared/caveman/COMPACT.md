@@ -3,7 +3,7 @@
 Lean, optional compression of **narrative** context files so later sessions spend fewer input tokens.
 Not a port of upstream `caveman-compress`. Agent-driven rewrite with **hard validators** + user `sim`.
 
-Load only when the user asks to compact continuity/memory, or when `adt-memory-bank` offers refresh-light and caveman mode is ON.
+Load only when the user asks to compact continuity/memory, or when `adt-memory-bank` points to it after a `refresh-light` run and caveman mode is ON.
 
 ---
 
@@ -62,6 +62,6 @@ Soft warn (do not auto-fail): bullet count changes by more than ~15% — tell th
 
 - CONTINUITY.md grown large after many Orchestrated Delivery passes
 - User said `caveman on` and asks to shrink context / memory
-- Step N memory refresh-light when narrative files dominate token cost
+- After a `refresh-light` run, when narrative files dominate token cost
 
 Do **not** auto-compact every session. Prefer explicit invoke.
