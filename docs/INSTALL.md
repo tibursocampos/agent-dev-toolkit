@@ -10,6 +10,21 @@ Deploy **agent-dev-toolkit** core content into one or more coding agents via ada
 
 > **Repository policy:** public — clone and fork freely. **No upstream contributions.** See [CONTRIBUTING.md](../CONTRIBUTING.md).
 
+## Installed version and history
+
+The Smart Manager provides **Installation version and history** and **Check for a newer release**. The first reads local data, and the second contacts GitHub only when selected. Commands for a default user installation are:
+
+```powershell
+pwsh -NoProfile -File ./scripts/toolkit.ps1 -Action VersionStatus -Agent codex
+pwsh -NoProfile -File ./scripts/toolkit.ps1 -Action CheckUpdates -Agent codex
+```
+
+Use `-InstallRoot` for a custom installation root and `-Mode user` or `-Mode repo` for Copilot as appropriate. For Copilot repo mode, specify `-InstallRoot` to query that repository's installation. Each root stores `.agent-dev-toolkit-installation.json` with the current installation, last attempt and local history. A partial or failed operation leaves the installed version unknown. The record does not prove that the host loaded every component or that files were not later modified.
+
+Release packages identify the release tag and commit. A repository sync records its commit and whether the checkout has local changes; only a clean, exact release tag is shown as a release version. Earlier installations without a record and sources without sufficient identity are shown as unknown. History begins with a sync that writes a record, and simulation does not create one.
+
+The Codex plugin manifest uses the release version when known. Development and unknown sources use `0.0.0-dev.<commit>[.dirty].<content-hash>` or `0.0.0-unknown.<content-hash>` as plugin-compatible identifiers. These identifiers are not release versions. Codex manages its own plugin cache, so the published manifest does not by itself establish which cached version is active.
+
 ## Prerequisites
 
 Supported OS: **Windows**, **Linux** (Ubuntu, Debian, and derivatives), and **macOS**.

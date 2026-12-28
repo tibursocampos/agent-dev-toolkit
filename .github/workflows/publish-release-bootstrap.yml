@@ -97,6 +97,17 @@ jobs:
             --exclude '.inventory/' \
             ./ "$STAGE/"
 
+          RELEASE_COMMIT="$(git rev-parse HEAD)"
+          python3 - "$STAGE/.toolkit-release.json" "$RELEASE_TAG" "$RELEASE_COMMIT" <<'PY'
+          import json, re, sys
+          path, tag, commit = sys.argv[1:]
+          if not re.fullmatch(r'v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)', tag):
+              raise SystemExit('Invalid release tag')
+          with open(path, 'w', encoding='utf-8') as output:
+              json.dump({'version': tag[1:], 'commit': commit}, output, indent=2)
+              output.write('\n')
+          PY
+
           (
             cd "$STAGE"
             zip -r -q "${OUT}/${ZIP_ASSET}" .

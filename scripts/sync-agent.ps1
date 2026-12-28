@@ -93,6 +93,7 @@ $libDir = Join-Path $scriptDir '_lib'
 . (Join-Path $libDir 'Resolve-AdapterFixtureInstallRoot.ps1')
 . (Join-Path $libDir 'Initialize-SddPreferences.ps1')
 . (Join-Path $libDir 'Copy-ToolkitManagedTree.ps1')
+. (Join-Path $libDir 'ToolkitVersion.ps1')
 
 function Write-SyncError {
     param([Parameter(Mandatory = $true)][string] $Message)
@@ -252,6 +253,18 @@ function Complete-SyncRun {
         [int] $ExitCode
     )
 
+    if (-not $IsWhatIf -and $script:SyncPublishStarted) {
+        $recordResult = if ($ExitCode -ne 0) { 'failed' } elseif ($script:SyncHookFailures.Count -gt 0) { 'partial' } else { 'completed' }
+        $recordIssues = @($script:SyncHookFailures.ToArray() | ForEach-Object { [string]$_.Message })
+        if ($script:SyncFailureMessage) { $recordIssues += $script:SyncFailureMessage }
+        try {
+            $confirmedRoot = Confirm-InstallRootAllowsWrite -InstallRoot $script:SyncInstallRoot -AllowUserHome:$AllowUserHome -RepoRoot $script:SyncRepoRoot
+            Write-ToolkitInstallationRecord -InstallRoot $confirmedRoot -Agent $AgentId -Identity $script:SyncIdentity -Result $recordResult -Issues $recordIssues
+        } catch {
+            Write-SyncError -Message ("Could not write installation record: {0}" -f $_.Exception.Message)
+            $ExitCode = 1
+        }
+    }
     $summaryPath = [Environment]::GetEnvironmentVariable($script:ToolkitConstant.SyncSummaryEnvironmentName)
     if (-not [string]::IsNullOrWhiteSpace($summaryPath)) {
         $summary = [PSCustomObject]@{
@@ -368,6 +381,11 @@ function Publish-RuntimeScripts {
 
 $script:SyncHookActivation = $null
 $script:SyncHookFailures = New-Object System.Collections.Generic.List[object]
+$script:SyncPublishStarted = $false
+$script:SyncFailureMessage = $null
+$script:SyncInstallRoot = $null
+$script:SyncRepoRoot = $null
+$script:SyncIdentity = $null
 
 try {
     $repoRoot = Get-ToolkitRepoRoot -FromPath $scriptDir
@@ -409,6 +427,13 @@ try {
     if (-not $WhatIf.IsPresent) {
         # Lexical Resolve already applied; create only then Confirm (TOCTOU / reparse).
         $resolvedInstallRoot = Initialize-InstallRootForWrite -InstallRoot $resolvedInstallRoot -AllowUserHome:$AllowUserHome -RepoRoot $repoRoot
+        $script:SyncInstallRoot = $resolvedInstallRoot
+        $script:SyncRepoRoot = $repoRoot
+        $script:SyncIdentity = Get-ToolkitVersionIdentity -RepoRoot $repoRoot
+        # Mark the installation as uncertain before publishing any files, so an
+        # interrupted process cannot leave the previous version marked current.
+        Write-ToolkitInstallationRecord -InstallRoot $resolvedInstallRoot -Agent $resolved.AgentId -Identity $script:SyncIdentity -Result partial -Issues @('Installation in progress')
+        $script:SyncPublishStarted = $true
     }
 
     $publishNames = @($script:ToolkitConstant.PublishCommandNames)
@@ -462,19 +487,19 @@ try {
         $result = & $command @publishArgs
         if ($null -eq $result) {
             Write-SyncError -Message ($script:ToolkitMessage.SyncPublishFailed -f $resolved.AgentId, ("{0} returned no result" -f $commandName))
-            exit 1
+            throw ("{0} returned no result" -f $commandName)
         }
 
         if ($result.PSObject.Properties.Name -contains 'Implemented' -and $result.Implemented -eq $false) {
             $detail = if ($result.PSObject.Properties.Name -contains 'Message') { [string]$result.Message } else { $commandName }
             Write-SyncError -Message ($script:ToolkitMessage.AdapterNotImplemented -f $resolved.AgentId, $detail)
-            exit 1
+            throw $detail
         }
 
         if ($result.PSObject.Properties.Name -contains 'Success' -and $result.Success -eq $false) {
             $detail = if ($result.PSObject.Properties.Name -contains 'Message') { [string]$result.Message } else { $commandName }
             Write-SyncError -Message ($script:ToolkitMessage.SyncPublishFailed -f $resolved.AgentId, $detail)
-            exit 1
+            throw $detail
         }
 
         Write-SyncPublishOk -CommandName $commandName -Result $result
@@ -497,16 +522,19 @@ try {
 
     $sddResult = Get-SddRoot @sddArgs
     if ($null -eq $sddResult) {
+        $script:SyncFailureMessage = 'Get-SddRoot -Prepare returned no result'
         Write-SyncError -Message ($script:ToolkitMessage.SyncPublishFailed -f $resolved.AgentId, 'Get-SddRoot -Prepare returned no result')
         Complete-SyncRun -AgentId $resolved.AgentId -IsWhatIf $WhatIf.IsPresent -ExitCode 1
     }
     if ($sddResult.PSObject.Properties.Name -contains 'Implemented' -and $sddResult.Implemented -eq $false) {
         $detail = if ($sddResult.PSObject.Properties.Name -contains 'Message') { [string]$sddResult.Message } else { 'Get-SddRoot' }
+        $script:SyncFailureMessage = $detail
         Write-SyncError -Message ($script:ToolkitMessage.AdapterNotImplemented -f $resolved.AgentId, $detail)
         Complete-SyncRun -AgentId $resolved.AgentId -IsWhatIf $WhatIf.IsPresent -ExitCode 1
     }
     if ($sddResult.PSObject.Properties.Name -contains 'Success' -and $sddResult.Success -eq $false) {
         $detail = if ($sddResult.PSObject.Properties.Name -contains 'Message') { [string]$sddResult.Message } else { 'Get-SddRoot' }
+        $script:SyncFailureMessage = $detail
         Write-SyncError -Message ($script:ToolkitMessage.SyncPublishFailed -f $resolved.AgentId, $detail)
         Complete-SyncRun -AgentId $resolved.AgentId -IsWhatIf $WhatIf.IsPresent -ExitCode 1
     }
@@ -528,6 +556,7 @@ try {
     Complete-SyncRun -AgentId $resolved.AgentId -IsWhatIf $WhatIf.IsPresent -ExitCode 0
 }
 catch {
+    $script:SyncFailureMessage = $_.Exception.Message
     Write-SyncError -Message $_.Exception.Message
     Complete-SyncRun -AgentId $Agent -IsWhatIf $WhatIf.IsPresent -ExitCode 1
 }
