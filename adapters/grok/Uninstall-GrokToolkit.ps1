@@ -185,6 +185,7 @@ function Invoke-GrokUninstallToolkit {
     $resolvedInstallRoot = Resolve-InstallRoot -InstallRoot $InstallRoot -AllowUserHome:$AllowUserHome -RepoRoot $repoRoot
 $artifactHelper = Join-Path (Join-Path (Join-Path $repoRoot 'scripts') '_lib') 'ToolkitUninstallArtifacts.ps1'
     . $artifactHelper
+    Start-ToolkitUninstallRecord -InstallRoot $resolvedInstallRoot -Adapter 'grok' -WhatIf:$WhatIf
     $mapped = Get-GrokMappedInstallPaths -ResolvedInstallRoot $resolvedInstallRoot
     $hooksConfigPath = Join-Path $mapped.FixtureHooksPath $script:GrokAdapterConstant.HooksJsonFileName
     $null = Remove-GrokToolkitHooksFromConfig -Path $hooksConfigPath -InstallRoot $resolvedInstallRoot -WhatIf:$WhatIf

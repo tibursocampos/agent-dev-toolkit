@@ -163,6 +163,7 @@ function Invoke-CopilotUninstallToolkit {
     $resolvedInstallRoot = Resolve-InstallRoot -InstallRoot $InstallRoot -AllowUserHome:$AllowUserHome -RepoRoot $repoRoot
 $artifactHelper = Join-Path (Join-Path (Join-Path $repoRoot 'scripts') '_lib') 'ToolkitUninstallArtifacts.ps1'
     . $artifactHelper
+    Start-ToolkitUninstallRecord -InstallRoot $resolvedInstallRoot -Adapter 'copilot' -WhatIf:$WhatIf
 
     $sourceSkillsRoot = Join-Path (Join-Path $repoRoot $script:CopilotPathConstant.CoreDirectoryName) $script:CopilotPathConstant.SkillsDirectoryName
     $sourcePolicyRoot = Join-Path (Join-Path $repoRoot $script:CopilotPathConstant.CoreDirectoryName) $script:CopilotPathConstant.PolicyDirectoryName

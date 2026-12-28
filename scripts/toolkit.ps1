@@ -14,7 +14,7 @@
 
 .PARAMETER Action
   Non-interactive action: Sync, Validate, SyncAndValidate, ValidateCore,
-  ListAgents, Uninstall, Backup.
+  ListAgents, Uninstall, Backup, VersionStatus, CheckUpdates.
 
 .PARAMETER InstallRoot
   Forwarded to sync-agent / validate-agent / Uninstall-Toolkit when set.
@@ -131,7 +131,9 @@ function Get-ToolkitValidActions {
         $script:ToolkitConstant.ToolkitActionValidateCore,
         $script:ToolkitConstant.ToolkitActionListAgents,
         $script:ToolkitConstant.ToolkitActionUninstall,
-        $script:ToolkitConstant.ToolkitActionBackup
+        $script:ToolkitConstant.ToolkitActionBackup,
+        'VersionStatus',
+        'CheckUpdates'
     )
 }
 
@@ -145,6 +147,8 @@ function Show-ToolkitMainMenu {
     Write-Host $script:ToolkitMessage.ToolkitMenuValidationLabLine
     Write-Host $script:ToolkitMessage.ToolkitMenuUninstallLine
     Write-Host $script:ToolkitMessage.ToolkitMenuHelpLine
+    Write-Host '[8] Installation version and history'
+    Write-Host '[9] Check for a newer release'
     Write-Host $script:ToolkitMessage.ToolkitMenuExitLine
     Write-Host $script:ToolkitConstant.ToolkitMenuRule -ForegroundColor Cyan
 }
@@ -922,6 +926,130 @@ function Invoke-ToolkitStubAction {
     return $false
 }
 
+function Get-ToolkitVersionStatusRoot {
+    param([Parameter(Mandatory = $true)][string] $AgentId, [string] $RootOverride, [string] $ModeOverride)
+    if (-not [string]::IsNullOrWhiteSpace($RootOverride)) { return $RootOverride }
+    if (-not [string]::IsNullOrWhiteSpace($InstallRoot)) { return $InstallRoot }
+    $effectiveMode = if (-not [string]::IsNullOrWhiteSpace($ModeOverride)) { $ModeOverride } else { $Mode }
+    if ($AgentId -eq 'copilot' -and $effectiveMode -eq 'repo') {
+        throw 'Specify -InstallRoot for a Copilot repository installation.'
+    }
+    $statusMode = if ([string]::IsNullOrWhiteSpace($effectiveMode)) { 'user' } else { $effectiveMode }
+    $statusRoot = Get-ToolkitLiveHomePath -AgentId $AgentId -ResolvedMode $statusMode
+    if ([string]::IsNullOrWhiteSpace($statusRoot)) {
+        throw "Could not determine the installation root for $AgentId. Specify -InstallRoot."
+    }
+    return $statusRoot
+}
+
+function Read-ToolkitInstallationStatus {
+    param([Parameter(Mandatory = $true)][string] $AgentId, [string] $RootOverride, [string] $ModeOverride)
+    $statusRoot = Get-ToolkitVersionStatusRoot -AgentId $AgentId -RootOverride $RootOverride -ModeOverride $ModeOverride
+    $statusPath = Join-Path $statusRoot '.agent-dev-toolkit-installation.json'
+    if (-not (Test-Path -LiteralPath $statusPath -PathType Leaf)) {
+        Write-Host "Installation: $AgentId ($statusRoot)"
+        Write-Host 'Version: unknown (no installation record; sync to create one)'
+        return $null
+    }
+    try { $record = Get-Content -LiteralPath $statusPath -Raw -Encoding UTF8 | ConvertFrom-Json }
+    catch { throw "Cannot read installation record $statusPath : $($_.Exception.Message)" }
+    if ($null -eq $record -or $null -eq $record.PSObject.Properties['current'] -or $null -eq $record.PSObject.Properties['history']) {
+        throw "Invalid installation record: $statusPath"
+    }
+    $last = if ($record.PSObject.Properties['lastAttempt'] -and $null -ne $record.lastAttempt) { $record.lastAttempt } elseif ($null -ne $record.current) { $record.current } else { @($record.history | Select-Object -Last 1)[0] }
+    if ($null -eq $last -or $last.agent -ne $AgentId) {
+        throw "Installation record $statusPath does not belong to agent '$AgentId'."
+    }
+    return $record
+}
+
+function Show-ToolkitVersionStatus {
+    param([Parameter(Mandatory = $true)][string] $AgentId, [string] $RootOverride, [string] $ModeOverride)
+    $record = Read-ToolkitInstallationStatus -AgentId $AgentId -RootOverride $RootOverride -ModeOverride $ModeOverride
+    if ($null -eq $record) { return $true }
+    $current = $record.current
+    if ($null -eq $current -or $current.result -ne 'completed') {
+        $last = if ($record.PSObject.Properties['lastAttempt'] -and $null -ne $record.lastAttempt) { $record.lastAttempt } else { $current }
+        Write-Host "Installation: $AgentId ($(Get-ToolkitVersionStatusRoot -AgentId $AgentId -RootOverride $RootOverride -ModeOverride $ModeOverride))"
+        if ($last -and $last.PSObject.Properties['operation'] -and $last.operation -eq 'uninstall' -and $last.result -eq 'completed') {
+            Write-Host 'Installation: uninstalled'
+        } else { Write-Host 'Installed version: unknown (last operation incomplete)' }
+        if ($last) { Write-Host "Last operation result: $($last.result)" }
+    } else {
+    $version = if ([string]::IsNullOrWhiteSpace([string]$current.version)) { 'unknown' } else { $current.version }
+    $commit = if ([string]::IsNullOrWhiteSpace([string]$current.commit)) { 'unknown' } else { $current.commit }
+    Write-Host "Installation: $($current.agent) ($($current.installRoot))"
+    Write-Host "Version: $version"
+    Write-Host "Commit: $commit"
+    Write-Host "Source: $($current.source); modified: $($current.dirty); result: $($current.result)"
+    Write-Host "Updated: $($current.installedAt)"
+    if (@($current.issues).Count -gt 0) { Write-Host "Issues: $(@($current.issues) -join ', ')" }
+    }
+    Write-Host 'History:'
+    foreach ($event in @($record.history)) {
+        $eventVersion = if ([string]::IsNullOrWhiteSpace([string]$event.version)) { 'unknown' } else { $event.version }
+        $eventCommit = if ([string]::IsNullOrWhiteSpace([string]$event.commit)) { 'unknown' } else { $event.commit }
+        $operation = if ($event.PSObject.Properties['operation']) { $event.operation } else { 'install' }
+        Write-Host ("  {0}  {1}  {2}  commit={3}  modified={4}  {5}  {6}" -f $event.installedAt, $eventVersion, $event.source, $eventCommit, $event.dirty, $operation, $event.result)
+    }
+    return $true
+}
+
+function Invoke-ToolkitCheckUpdates {
+    param([Parameter(Mandatory = $true)][string] $AgentId, [string] $RootOverride, [string] $ModeOverride)
+    $record = Read-ToolkitInstallationStatus -AgentId $AgentId -RootOverride $RootOverride -ModeOverride $ModeOverride
+    try {
+        $latest = Invoke-RestMethod -Uri 'https://api.github.com/repos/tibursocampos/agent-dev-toolkit/releases/latest' -Headers @{ 'User-Agent' = 'agent-dev-toolkit' } -TimeoutSec 15
+        $tag = [string]$latest.tag_name
+        if ($tag -notmatch '^v?(\d+)\.(\d+)\.(\d+)$') { throw 'The latest release tag is not a stable semantic version.' }
+        $latestVersion = [version]($tag.TrimStart('v'))
+        Write-Host "Latest release: $tag"
+        Write-Host "Release notes: https://github.com/tibursocampos/agent-dev-toolkit/releases/tag/$tag"
+        if ($null -eq $record -or $null -eq $record.current -or $record.current.result -ne 'completed' -or [string]::IsNullOrWhiteSpace([string]$record.current.version) -or $record.current.dirty) {
+            Write-Host 'Installed version is unknown or modified; automatic comparison is unavailable.'
+            return $true
+        }
+        $installed = [string]$record.current.version
+        if ($installed -notmatch '^v?\d+\.\d+\.\d+$') {
+            Write-Host "Installed version: $installed (automatic comparison unavailable)"
+            return $true
+        }
+        $installedVersion = [version]($installed.TrimStart('v'))
+        if ($installedVersion -lt $latestVersion) { Write-Host "Update available: $installed -> $tag" }
+        elseif ($installedVersion -eq $latestVersion) { Write-Host "Installed release $installed is current." }
+        else { Write-Host "Installed release $installed is newer than latest release $tag." }
+        if ($installedVersion -ne $latestVersion) {
+            $installedTag = if ($installed.StartsWith('v')) { $installed } else { "v$installed" }
+            Write-Host "Changes: https://github.com/tibursocampos/agent-dev-toolkit/compare/$installedTag...$tag"
+        }
+        return $true
+    }
+    catch {
+        Write-ToolkitWarn -Message "Could not check the latest release: $($_.Exception.Message)"
+        return $false
+    }
+}
+
+function Invoke-ToolkitVersionTargetWizard {
+    param([Parameter(Mandatory = $true)][string] $Title)
+    $agentId = Invoke-ToolkitAgentWizard -Title $Title
+    if ([string]::IsNullOrWhiteSpace($agentId)) { return $null }
+    $resolvedMode = if (Test-IsCopilotAgentId -AgentId $agentId) { Invoke-ToolkitCopilotModeWizard } else { $null }
+    if ((Test-IsCopilotAgentId -AgentId $agentId) -and [string]::IsNullOrWhiteSpace($resolvedMode)) { return $null }
+    $defaultRoot = if ($agentId -eq 'copilot' -and $resolvedMode -eq 'repo') { $null } else { Get-ToolkitLiveHomePath -AgentId $agentId -ResolvedMode $resolvedMode }
+    Clear-ToolkitScreen
+    Show-ToolkitHeader -Title $Title -RepoRoot $repoRoot -Subtitle "Agent: $agentId"
+    if ($defaultRoot) { Write-Host "1. Default installation ($defaultRoot)" }
+    Write-Host '2. Enter installation root'
+    Write-Host '0. Back'
+    $choices = if ($defaultRoot) { @('0','1','2') } else { @('0','2') }
+    $choice = Read-ToolkitChoice -Prompt $script:ToolkitMessage.ToolkitMenuPrompt -ValidChoices $choices
+    if ($choice -eq '0') { return $null }
+    $selectedRoot = if ($choice -eq '1') { $defaultRoot } else { (Read-Host 'Installation root').Trim() }
+    if ([string]::IsNullOrWhiteSpace($selectedRoot)) { throw 'Installation root is required.' }
+    return @{ AgentId = $agentId; InstallRoot = $selectedRoot; Mode = $resolvedMode }
+}
+
 function Invoke-ToolkitAction {
     param(
         [Parameter(Mandatory = $true)][string] $ActionName,
@@ -953,6 +1081,14 @@ function Invoke-ToolkitAction {
     }
 
     switch ($actionKey) {
+        'VersionStatus' {
+            $selected = Resolve-ToolkitAgentSelection -AgentId $AgentId -AllowPrompt:$AllowPrompt
+            return (Show-ToolkitVersionStatus -AgentId $selected)
+        }
+        'CheckUpdates' {
+            $selected = Resolve-ToolkitAgentSelection -AgentId $AgentId -AllowPrompt:$AllowPrompt
+            return (Invoke-ToolkitCheckUpdates -AgentId $selected)
+        }
         { $_ -eq $script:ToolkitConstant.ToolkitActionListAgents } {
             return (Invoke-ToolkitListAgents)
         }
@@ -1149,6 +1285,16 @@ while ($true) {
                 $ctx = Invoke-ToolkitInteractiveAgentFlow -FlowTitle $script:ToolkitMessage.ToolkitMenuUninstallLine -ActionKind uninstall
                 if ($null -eq $ctx) { $ran = $false; break }
                 $null = Invoke-ToolkitActionFromContext -ActionName $script:ToolkitConstant.ToolkitActionUninstall -Context $ctx
+            }
+            '8' {
+                $selected = Invoke-ToolkitVersionTargetWizard -Title 'Installation version and history'
+                if ($null -eq $selected) { $ran = $false; break }
+                $null = Show-ToolkitVersionStatus -AgentId $selected.AgentId -RootOverride $selected.InstallRoot -ModeOverride $selected.Mode
+            }
+            '9' {
+                $selected = Invoke-ToolkitVersionTargetWizard -Title 'Check for a newer release'
+                if ($null -eq $selected) { $ran = $false; break }
+                $null = Invoke-ToolkitCheckUpdates -AgentId $selected.AgentId -RootOverride $selected.InstallRoot -ModeOverride $selected.Mode
             }
             '7' {
                 Invoke-ToolkitHelpMenu

@@ -158,6 +158,7 @@ function Invoke-OpenHandsUninstallToolkit {
     $resolvedInstallRoot = Resolve-InstallRoot -InstallRoot $InstallRoot -AllowUserHome:$AllowUserHome -RepoRoot $repoRoot
 $artifactHelper = Join-Path (Join-Path (Join-Path $repoRoot 'scripts') '_lib') 'ToolkitUninstallArtifacts.ps1'
     . $artifactHelper
+    Start-ToolkitUninstallRecord -InstallRoot $resolvedInstallRoot -Adapter 'openhands' -WhatIf:$WhatIf
     $mapped = Get-OpenHandsMappedInstallPaths -ResolvedInstallRoot $resolvedInstallRoot
     $hooksConfigPath = Join-Path $mapped.FixtureHooksPath $script:OpenHandsAdapterConstant.HooksJsonFileName
     $null = Remove-OpenHandsToolkitHooksFromConfig -Path $hooksConfigPath -InstallRoot $resolvedInstallRoot -WhatIf:$WhatIf

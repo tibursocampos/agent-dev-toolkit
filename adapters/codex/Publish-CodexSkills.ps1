@@ -15,6 +15,7 @@ $_codexToolkitLibDirectory = Join-Path (
     Split-Path -Parent (Split-Path -Parent $script:CodexAdapterModuleDirectory)
 ) (Join-Path 'scripts' '_lib')
 . (Join-Path $_codexToolkitLibDirectory 'Copy-ToolkitManagedTree.ps1')
+. (Join-Path $_codexToolkitLibDirectory 'ToolkitVersion.ps1')
 Remove-Variable -Name _codexToolkitLibDirectory -ErrorAction SilentlyContinue
 . (Join-Path $script:CodexAdapterModuleDirectory '../_shared/MdcReferenceRewrite.ps1')
 
@@ -348,6 +349,42 @@ function Assert-CodexPlaceholdersResolved {
         -UnresolvedMessageFormat $script:CodexPublishMessage.PlaceholderUnresolved
 }
 
+function Get-CodexPluginVersion {
+    [CmdletBinding()]
+    param()
+
+    $identity = Get-ToolkitVersionIdentity -RepoRoot (Get-CodexPublishAdapterRepoRoot)
+    if (-not [string]::IsNullOrWhiteSpace([string]$identity.version)) {
+        return ([string]$identity.version).TrimStart('v')
+    }
+    # Release identities are immutable. Development and unknown sources need a
+    # content-sensitive identifier because a commit alone omits local edits.
+    $root = Get-CodexPublishAdapterRepoRoot
+    $entries = New-Object System.Collections.Generic.List[string]
+    foreach ($relative in @('core', 'scripts', 'adapters/codex', 'adapters/_shared')) {
+        $directory = Join-Path $root $relative
+        if (-not (Test-Path -LiteralPath $directory -PathType Container)) { throw "Codex plugin source directory is missing: $directory" }
+        foreach ($file in @(Get-ChildItem -LiteralPath $directory -Recurse -File)) {
+            $name = $file.FullName.Substring($root.Length).TrimStart('\','/') -replace '\\','/'
+            $digest = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            $entries.Add("$name`0$digest")
+        }
+    }
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $orderedEntries = $entries.ToArray()
+        [Array]::Sort($orderedEntries, [StringComparer]::Ordinal)
+        $bytes = [System.Text.Encoding]::UTF8.GetBytes(($orderedEntries -join "`n"))
+        $contentId = ([BitConverter]::ToString($sha.ComputeHash($bytes))).Replace('-', '').Substring(0, 16).ToLowerInvariant()
+    } finally { $sha.Dispose() }
+    if (-not [string]::IsNullOrWhiteSpace([string]$identity.commit)) {
+        $shortCommit = ([string]$identity.commit).Substring(0, [Math]::Min(12, ([string]$identity.commit).Length)).ToLowerInvariant()
+        $suffix = if ($identity.dirty) { '.dirty' } else { '' }
+        return "0.0.0-dev.$shortCommit$suffix.$contentId"
+    }
+    return "0.0.0-unknown.$contentId"
+}
+
 function New-CodexPluginManifestObject {
     [CmdletBinding()]
     param(
@@ -357,7 +394,7 @@ function New-CodexPluginManifestObject {
 
     $manifest = [ordered]@{
         name        = $script:CodexPathConstant.PluginName
-        version     = $script:CodexPathConstant.PluginVersion
+        version     = Get-CodexPluginVersion
         description = $script:CodexPathConstant.PluginDescription
         interface   = [ordered]@{
             displayName = $script:CodexPathConstant.PluginDisplayName
