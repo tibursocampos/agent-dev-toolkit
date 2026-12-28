@@ -32,7 +32,6 @@ $script:CodexPathConstant = @{
     PluginMarketplaceSourcePath    = './plugins/agent-dev-toolkit'
     PluginMarketplaceSourceKind    = 'local'
     PluginName                     = 'agent-dev-toolkit'
-    PluginVersion                  = '0.1.0'
     PluginDescription              = 'Agent Dev Toolkit Codex companion with optional skills and the SubagentStop trace hook.'
     PluginDisplayName              = 'Agent Dev Toolkit'
     CodexSkillDistributionDefault  = 'Both'

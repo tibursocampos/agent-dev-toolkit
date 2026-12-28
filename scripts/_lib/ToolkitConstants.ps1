@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
   Named constants for toolkit scripts (_lib).
@@ -432,7 +432,7 @@ $script:ToolkitConstant = @{
     ToolkitChoiceNo                = 'n'
     ToolkitChoiceYesShort          = 'yes'
     ToolkitChoiceNoShort           = 'no'
-    ToolkitMainMenuChoices         = @('0', '1', '2', '3', '4', '5', '6', '7')
+    ToolkitMainMenuChoices         = @('0', '1', '2', '3', '4', '5', '6', '7', '8', '9')
     ToolkitTargetMenuChoices       = @('0', '1', '2', '3')
     ToolkitLabMenuChoices          = @('0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11')
     ExpectedCiSmokeScriptCount     = 10

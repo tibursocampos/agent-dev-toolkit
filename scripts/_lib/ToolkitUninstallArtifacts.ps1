@@ -32,6 +32,15 @@ function Test-ToolkitOwnedDevelopSessionFile {
     catch { return $false }
 }
 
+function Start-ToolkitUninstallRecord {
+    [CmdletBinding()]
+    param([string] $InstallRoot, [string] $Adapter, [switch] $WhatIf)
+    if ($WhatIf.IsPresent -or -not (Test-Path -LiteralPath (Join-Path $InstallRoot '.agent-dev-toolkit-installation.json') -PathType Leaf)) { return }
+    . (Join-Path $PSScriptRoot 'ToolkitVersion.ps1')
+    $identity = [PSCustomObject]@{ version = $null; commit = $null; source = 'unknown'; dirty = $null }
+    Write-ToolkitInstallationRecord -InstallRoot $InstallRoot -Agent $Adapter -Identity $identity -Operation uninstall -Result partial -Issues @('Uninstall in progress')
+}
+
 function Invoke-ToolkitUninstallArtifacts {
     [CmdletBinding()]
     param(
@@ -65,6 +74,11 @@ function Invoke-ToolkitUninstallArtifacts {
     if ($adapterRecord.Count -ne 1) { throw ("Uninstall inventory must contain exactly one adapter '{0}'." -f $Adapter) }
 
     $root = [System.IO.Path]::GetFullPath($InstallRoot)
+    $installationRecordPath = Join-Path $root '.agent-dev-toolkit-installation.json'
+    $hasInstallationRecord = Test-Path -LiteralPath $installationRecordPath -PathType Leaf
+    if ($hasInstallationRecord -and -not $WhatIf.IsPresent) {
+        . (Join-Path $PSScriptRoot 'ToolkitVersion.ps1')
+    }
     $removed = New-Object 'System.Collections.Generic.List[string]'
     $targetResults = New-Object 'System.Collections.Generic.List[object]'
     $incomplete = New-Object 'System.Collections.Generic.List[string]'
@@ -167,6 +181,7 @@ function Invoke-ToolkitUninstallArtifacts {
         }
     }
     try {
+    $uninstallIdentity = [PSCustomObject]@{ version = $null; commit = $null; source = 'unknown'; dirty = $null }
     foreach ($runtimeTarget in $runtimeTargets) {
         $entry = $runtimeTarget.Entry
         $relative = ([string]$entry.destination).Trim()
@@ -451,6 +466,17 @@ function Invoke-ToolkitUninstallArtifacts {
         else { $incomplete.Add(('{0}: inventory-retirement-deferred' -f '.toolkit-managed-publish.lock')) | Out-Null }
     }
 
+    if ($hasInstallationRecord -and -not $WhatIf.IsPresent) {
+        $uninstallResult = if ($targetResults.Count -eq 0 -or (Get-ToolkitUninstallStatus -TargetResults @($targetResults.ToArray())) -eq 'Complete') { 'completed' } else { 'partial' }
+        try {
+            Write-ToolkitInstallationRecord -InstallRoot $root -Agent $Adapter -Identity $uninstallIdentity -Operation uninstall -Result $uninstallResult -Issues @($incomplete.ToArray())
+        }
+        catch {
+            $recordFailure = New-ToolkitUninstallTargetResult -Status Failed -TargetPath $installationRecordPath -Adapter $Adapter -Operation 'record-uninstall' -Reason $_.Exception.Message
+            $targetResults.Add($recordFailure) | Out-Null
+            $incomplete.Add(('installation record: {0}' -f $_.Exception.Message)) | Out-Null
+        }
+    }
     return [PSCustomObject]@{
         Adapter = $Adapter
         RemovedPaths = @($removed.ToArray())

@@ -114,7 +114,7 @@ Hooks: the only registered hook is `SubagentStop` → `emit-trace.ps1`. `HookAct
 
 ## `.codex-plugin` extras (honesty)
 
-On **Publish-Skills**, the adapter keeps only `plugins/agent-dev-toolkit/.codex-plugin/plugin.json` in that directory. Any other files already present under `.codex-plugin` (alien extras) are **deleted** before rewriting the managed manifest. Do not store custom files there if you need them to survive sync.
+On **Publish-Skills**, the adapter keeps only `plugins/agent-dev-toolkit/.codex-plugin/plugin.json` in that directory. Other files already present under `.codex-plugin` are preserved and reported.
 
 Keyed **Uninstall-Toolkit** removes managed `plugin.json`, plugin/home/USER skill ids, marketplace entry, hooks, rules, and owned `AGENTS.md`; it does **not** wipe `plugin/`, `skills/`, or `.agents/` wholesale. Preserves `sdd/sessions` and `sdd/manifest.json`.
 
@@ -126,3 +126,7 @@ Public contract: [docs/ADAPTERS.md](../../docs/ADAPTERS.md).
 | Asset | `assets/hooks/emit-trace.ps1` (+ `TraceEmitCommon.ps1`) |
 | Publish wire | `SubagentStop` → `emit-trace.ps1` only (no PostToolUse wire). Codex registers no PreToolUse guard. Not verified against a live Codex run |
 | Matrix | `adapters/_shared/trace-emitter-honesty.md` |
+
+## Plugin version identity
+
+The generated plugin manifest uses the verified release version when available. For a repository checkout outside a clean release tag, it uses `0.0.0-dev.<commit>[.dirty].<content-hash>`. Sources without an identifiable version use `0.0.0-unknown.<content-hash>`. The content hash covers toolkit source files used by publication, so changes on the same commit receive distinct identifiers. These identifiers do not claim an official toolkit release. The toolkit publishes the plugin source, while Codex manages its own cached installation. Updating the source manifest alone does not prove that Codex has refreshed or activated that cache.
